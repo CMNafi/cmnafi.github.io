@@ -74,12 +74,12 @@ export const journeyStops: JourneyStop[] = [
     title: 'Eight thousand people and a long winter',
     roles: [
       { role: 'B.A. Data Science, Computer Science minor', org: 'Luther College', years: '2018–2022' },
-      { role: 'AI Intern', org: 'Mayo Clinic, Rochester, MN', years: '2021–22' },
-      { role: 'Data Scientist', org: 'SkyBridge', years: '2021–22' },
-      { role: 'Analyst, Data & AI (after graduating)', org: 'BlackRock, Wilmington, DE', years: '2022–23' }
+      { role: 'AI Intern', org: 'Mayo Clinic, Rochester, MN', years: '2021' },
+      { role: 'Data Scientist', org: 'SkyBridge Associates, remote', years: '2021–22' },
+      { role: 'Analyst, Data & AI (after graduating)', org: 'BlackRock', years: '2022–23' }
     ],
     learned:
-      'Where did this information come from, and what decision is it for? Messy data is the job, narrative is translation, and a trillion dollars is a spreadsheet problem, a risk problem and a storytelling problem at once.',
+      'Where did this information come from, and what decision is it for? My time at SkyBridge Associates added a more personal question. Who does a leader trust enough to ask for advice?',
     related: [
       { href: '/field-notes/blackstone-vs-blackrock', label: 'I Applied to Blackstone. I Interviewed at BlackRock.' },
       { href: '/claude/story/#chapter-iowa', label: 'Chapter three: Iowa and the first jobs' }
@@ -106,7 +106,7 @@ export const journeyStops: JourneyStop[] = [
       { href: '/garage/form-adv-data-finder', label: 'Regulatory Lens' },
       { href: '/garage/adv-screener', label: 'ADV Screener' },
       { href: '/field-notes/adv-universe', label: 'The Universe of Form ADV' },
-      { href: '/field-notes/seven-to-defend-swat-vs-royal-phoenix', label: 'Seven to defend: SWAT vs Royal Phoenix' },
+      { href: '/field-notes/seven-to-defend-swat-vs-hurricanes', label: 'Seven to defend: SWAT vs Hurricanes' },
       { href: '/field-notes/four-wickets-and-a-chase-blazehawks-vs-go-leopards', label: 'Four wickets and a chase at Waverly' }
     ]
   }

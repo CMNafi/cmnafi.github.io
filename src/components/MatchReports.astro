@@ -1,0 +1,23 @@
+---
+import {getCollection} from 'astro:content';
+const {current}=Astro.props;
+const reports=(await getCollection('field-notes', n=>!n.data.draft && n.data.category==='Cricket'))
+  .map(n=>({slug:n.slug,title:n.data.title,date:n.data.matchDate ?? n.data.publishedAt}))
+  .sort((a,b)=>b.date.getTime()-a.date.getTime());
+const format=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+---
+<nav aria-label="Cricket match reports">
+  <strong>Match reports</strong>
+  {reports.map(({slug,title,date})=><a href={'/field-notes/'+slug+'/'} aria-current={slug===current?'page':undefined}>
+    <time datetime={date.toISOString().slice(0,10)}>{format.format(date)}</time>
+    <span>{title}</span>
+  </a>)}
+</nav>
+<style>
+  nav{margin:3rem 0 2rem;padding-top:1.4rem;border-top:1px solid var(--surface-line)}
+  strong,time{font:12px/1.6 var(--font-mono);text-transform:uppercase;letter-spacing:.06em}
+  nav a{display:grid;grid-template-columns:8rem 1fr;align-items:baseline;gap:.5rem;margin-top:.9rem;font-size:1rem}
+  time{color:var(--ink-secondary)}
+  nav a[aria-current]{font-weight:700}
+  @media(max-width:600px){nav a{grid-template-columns:1fr;gap:0}}
+</style>

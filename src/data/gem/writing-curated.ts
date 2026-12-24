@@ -19,15 +19,15 @@ export const compendiumSlugs = [
 const cricketMetaMap: Record<string, NonNullable<WritingItem['cricketStats']>> = {
   'four-wickets-and-a-chase-blazehawks-vs-go-leopards': {
     matchup: 'Blazehawks vs Go Leopards',
-    venue: 'Waverly Park, Tampa',
+    venue: 'Waverly Cricket Field, Tampa',
     highlightStat: '4 wkts & 44 (24)',
-    outcome: 'Won by 4 wickets (Clean chase in 16.4 overs)'
+    outcome: 'Won by 6 wickets in 16.3 overs'
   },
   'five-runs-tb-bengals-vs-mustangs': {
     matchup: 'TB Bengal Tigers vs Mustangs',
     venue: 'Tampa Regional',
-    highlightStat: '5-run defense',
-    outcome: 'Won by 5 runs (Death over yorker defense)'
+    highlightStat: '68 off 34 and a run-out',
+    outcome: 'Won by 5 runs'
   },
   'one-of-those-days-swat-vs-tampa-telugu-titans': {
     matchup: 'SWAT vs Tampa Telugu Titans',
@@ -39,13 +39,13 @@ const cricketMetaMap: Record<string, NonNullable<WritingItem['cricketStats']>> =
     matchup: 'Bengals vs TPCC',
     venue: 'Evans Park, Tampa',
     highlightStat: '78 off 47 balls',
-    outcome: 'Won by 8 wickets (Chasing 165)'
+    outcome: 'Won by 8 wickets chasing 130'
   },
-  'seven-to-defend-swat-vs-royal-phoenix': {
-    matchup: 'SWAT vs Royal Phoenix',
-    venue: 'Tampa Regional Field',
+  'seven-to-defend-swat-vs-hurricanes': {
+    matchup: 'SWAT vs Hurricanes',
+    venue: 'Evans Park 2',
     highlightStat: '29 (24) & defended 7',
-    outcome: 'Won by 3 runs (Target 132 defended)'
+    outcome: 'Won by 3 runs · SWAT 95/6, Hurricanes 92/5'
   }
 };
 

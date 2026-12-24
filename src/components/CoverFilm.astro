@@ -1,0 +1,345 @@
+---
+import season from '@/data/season-film.json';
+import scorecard from '@/data/cover-film.json';
+
+const films = [
+  { ...season, id: 'season', src: '/the-next-innings.mp4' },
+  { ...scorecard, id: 'scorecard', src: '/what-the-scorecard-left-out.mp4' }
+];
+const timestamp = (seconds: number) =>
+  Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+---
+<div class="film">
+  {films.map(({id, title, duration}) => (
+    <a class="watch" href={'/films/?film=' + id} aria-haspopup="dialog" aria-controls="short-film">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor"/>
+        <path d="M15 12L24 18L15 24Z" fill="currentColor"/>
+      </svg>
+      <span>{title}</span>
+      <time datetime={'PT' + duration + 'S'}>{timestamp(duration)}</time>
+    </a>
+  ))}
+  <dialog id="short-film" aria-label="Short films by C M Nafi">
+    <header>
+      <div class="switcher" role="group" aria-label="Choose a film">
+        {films.map(({id, title, duration, src}) => (
+          <button type="button" data-film={id} data-src={src} data-title={title}
+            aria-pressed="false" aria-controls="film-screen">
+            <span>{title}</span>
+            <time datetime={'PT' + duration + 'S'}>{timestamp(duration)}</time>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="close" aria-label="Close films" autofocus>×</button>
+    </header>
+    <div class="screen" id="film-screen">
+      <video
+        width="1280" height="720" preload="none" controls playsinline muted
+        aria-label="Short film" aria-describedby="film-description"
+      ></video>
+      <button type="button" class="resume" hidden>▶ &nbsp; Play film</button>
+      <p hidden id="film-description">Captions are part of the film. A transcript is available below the chapters.</p>
+    </div>
+    <p class="failure" role="status" hidden>The film couldn’t load. You can still read the transcript below.</p>
+    <nav aria-label="Jump to a film chapter"></nav>
+    <footer>
+      <button type="button" class="read" aria-controls="film-transcript" aria-expanded="false">Transcript</button>
+      <a href={films[0].chapters[0].url}>{films[0].chapters[0].action} ↗</a>
+    </footer>
+    <section id="film-transcript" aria-label="Film transcript" tabindex="0" hidden></section>
+  </dialog>
+  {films.map(({id, chapters, shots, duration}) => (
+    <>
+      <template id={'chapters-' + id}>
+        {chapters.map(({at, label, action, url}) => (
+          <button type="button" data-at={at} data-href={url} data-action={action}
+            aria-label={label + ', ' + timestamp(at)}>
+            <span aria-hidden="true">{timestamp(at)}</span>
+            {label}
+          </button>
+        ))}
+      </template>
+      <template id={'transcript-' + id}>
+        {chapters.map(({at, label}, i) => (
+          <div>
+            <h3>{timestamp(at)} &nbsp; {label}</h3>
+            <p>{shots.filter(shot => shot.at >= at && shot.at < (chapters[i+1]?.at ?? duration))
+              .map(shot => [
+                ...('date' in shot && shot.date ? [shot.date, shot.event, shot.value, shot.unit + '.'] : []),
+                shot.lines.join(' ')
+              ].join(' ')).join(' ')}</p>
+          </div>
+        ))}
+      </template>
+    </>
+  ))}
+</div>
+
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.film .watch'));
+  const dialog = document.querySelector<HTMLDialogElement>('#short-film')!;
+  const films = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button[data-film]'));
+  const video = dialog.querySelector('video')!;
+  const resume = dialog.querySelector<HTMLButtonElement>('.resume')!;
+  const nav = dialog.querySelector('nav')!;
+  const destination = dialog.querySelector<HTMLAnchorElement>('footer a')!;
+  const read = dialog.querySelector<HTMLButtonElement>('.read')!;
+  const transcript = dialog.querySelector<HTMLElement>('#film-transcript')!;
+  const failure = dialog.querySelector<HTMLElement>('.failure')!;
+  let chapters: HTMLButtonElement[] = [];
+  let current = -1;
+  let pendingSeek: number | undefined;
+
+  function syncChapter() {
+    const time = pendingSeek ?? video.currentTime;
+    const next = chapters.reduce((active, button, index) =>
+      time >= Number(button.dataset.at) ? index : active, 0);
+    if (!chapters.length || next === current) return;
+    if (current >= 0) chapters[current].removeAttribute('aria-current');
+    current = next;
+    const chapter = chapters[current];
+    chapter.setAttribute('aria-current', 'step');
+    destination.href = chapter.dataset.href!;
+    destination.textContent = chapter.dataset.action + ' ↗';
+  }
+
+  function seekWhenReady() {
+    if (pendingSeek === undefined || !video.readyState) return;
+    video.currentTime = pendingSeek;
+    pendingSeek = undefined;
+  }
+
+  function play() {
+    const source = video.src;
+    resume.hidden = true;
+    video.play().catch(error => {
+      if (!dialog.open || source !== video.src || error.name === 'AbortError') return;
+      if (video.error) failure.hidden = false;
+      else if (video.paused && transcript.hidden) resume.hidden = false;
+    });
+  }
+
+  function showTranscript(open: boolean) {
+    transcript.hidden = !open;
+    read.setAttribute('aria-expanded', String(open));
+    read.textContent = open ? 'Hide transcript' : 'Transcript';
+    if (open) {
+      video.pause();
+      transcript.focus();
+      transcript.scrollTop = 0;
+      transcript.scrollIntoView({block: 'nearest'});
+    }
+  }
+
+  function updateUrl(id?: string) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('film', id);
+    else url.searchParams.delete('film');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+
+  function chooseFilm(button: HTMLButtonElement) {
+    const {film, src, title} = button.dataset;
+    showTranscript(false);
+    if (button.getAttribute('aria-pressed') !== 'true') {
+      video.pause();
+      pendingSeek = undefined;
+      current = -1;
+      failure.hidden = true;
+      films.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      const labels = document.querySelector<HTMLTemplateElement>('#chapters-' + film)!;
+      const text = document.querySelector<HTMLTemplateElement>('#transcript-' + film)!;
+      nav.replaceChildren(labels.content.cloneNode(true));
+      chapters = Array.from(nav.querySelectorAll('button'));
+      transcript.replaceChildren(text.content.cloneNode(true));
+      video.setAttribute('aria-label', title!);
+      video.src = src!;
+      video.load();
+      syncChapter();
+    } else if (video.error) video.load();
+    else if (video.ended) video.currentTime = 0;
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    updateUrl(film);
+    play();
+  }
+
+  function moveFocus(event: KeyboardEvent, buttons: HTMLButtonElement[]) {
+    const i = buttons.indexOf(event.target as HTMLButtonElement);
+    if (i < 0) return;
+    const n = buttons.length;
+    const keys: Record<string,number> = {
+      ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1
+    };
+    if (event.key in keys) {
+      event.preventDefault();
+      buttons[keys[event.key]].focus();
+    }
+  }
+
+  films.forEach((button, i) => {
+    links[i].addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      chooseFilm(button);
+    });
+    button.addEventListener('click', () => chooseFilm(button));
+    button.addEventListener('keydown', event => moveFocus(event, films));
+  });
+  resume.addEventListener('click', play);
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    video.pause();
+    showTranscript(false);
+    updateUrl();
+    const selected = films.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+    links[selected]?.focus({preventScroll: true});
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  });
+  read.addEventListener('click', () => showTranscript(transcript.hidden));
+  nav.addEventListener('click', event => {
+    const button = (event.target as Element).closest('button');
+    if (!button) return;
+    showTranscript(false);
+    pendingSeek = Number(button.dataset.at);
+    seekWhenReady();
+    syncChapter();
+    play();
+  });
+  nav.addEventListener('keydown', event => moveFocus(event, chapters));
+  video.addEventListener('loadedmetadata', () => {
+    failure.hidden = true;
+    seekWhenReady();
+  });
+  video.addEventListener('error', () => { failure.hidden = false; });
+  video.addEventListener('timeupdate', syncChapter);
+  video.addEventListener('seeked', syncChapter);
+  video.addEventListener('play', () => {
+    resume.hidden = true;
+    showTranscript(false);
+  });
+  window.addEventListener('pagehide', () => video.pause());
+
+  const requested = new URLSearchParams(location.search).get('film');
+  const initial = films.find(button => button.dataset.film === requested);
+  if (initial) chooseFilm(initial);
+</script>
+
+<style>
+  .film{display:grid;border-bottom:1px solid #162e2630}
+  button,a{color:inherit;cursor:pointer;background:none;border:0;font:inherit}
+  .watch {
+    display:grid;
+    align-items:center;
+    grid-template-columns:auto 1fr auto;
+    gap:clamp(.7rem,3vw,1.5rem);
+    padding:1.4rem .3rem;
+    border-top:1px solid #162e2630;
+    text-decoration:none;
+    font:italic clamp(1.2rem,4vw,1.7rem)/1.2 Georgia,serif;
+  }
+  .watch time { color:#456659; font-size:.85rem }
+  .watch:hover { color:#496a5d }
+  dialog {
+    --muted: #aec9bf;
+    --accent: #ffb687;
+    background: #081c1a;
+    color: #fff8e9;
+    color-scheme: dark;
+    border: 1px solid #ffffff21;
+    border-radius: 16px;
+    padding: 0;
+    width: min(1024px, 96vw, calc((100dvh - 216px) * 16 / 9));
+    min-width: min(96vw, 350px);
+    max-width: 96vw;
+    max-height: 96dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font: 14px/1.4 system-ui,sans-serif;
+    box-shadow: 0 18px 80px #02131166;
+  }
+  dialog::backdrop { background:#061311df; backdrop-filter:blur(9px) }
+  header,footer { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding:0 18px; min-height:54px }
+  header { padding:0 10px 0 0 }
+  .switcher { display:grid; grid-template-columns:1fr 1fr; flex:1 }
+  .switcher button {
+    min-height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:.1rem .65rem;
+    padding:10px 8px;
+    font:italic clamp(1rem,2vw,1.28rem)/1.2 Georgia,serif;
+    color:var(--muted);
+  }
+  .switcher button[aria-pressed="true"] { color:#fff8e9; background:#ffffff0c; box-shadow:inset 0 -2px var(--accent) }
+  .switcher button:hover,nav button:hover { background:#fff1 }
+  time { font:12px monospace; color:var(--muted) }
+  .close { width:44px; height:44px; font-size:26px; flex:none }
+  .screen { position:relative }
+  video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#061311 }
+  .resume {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#071b19ee;
+    border:1px solid #fff6;
+    padding:.8rem 1.25rem;
+    border-radius:999px;
+  }
+  .failure { padding:0 18px }
+  nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr) }
+  nav button {
+    padding:9px 2px;
+    min-height:58px;
+    border-top:2px solid #fff2;
+    font-size:clamp(.8rem,1.6vw,.93rem);
+  }
+  nav span { display:block; font:11px/1.5 monospace; color:var(--muted) }
+  nav [aria-current] { border-color:var(--accent); color:var(--accent); background:#ffffff08 }
+  nav [aria-current] span { color:inherit }
+  footer { border-top:1px solid #ffffff18; font-size:clamp(.8rem,2vw,.9rem) }
+  footer a,.read { display:flex; align-items:center; min-height:44px; padding:0; text-decoration:none }
+  footer a { text-align:right }
+  .read { color:var(--muted) }
+  footer :is(a,button):hover { text-decoration:underline; text-underline-offset:4px }
+  #film-transcript {
+    box-sizing:border-box;
+    max-height:36dvh;
+    overflow:auto;
+    padding:1.35rem;
+    background:#f9f6ed;
+    color:#162e26;
+    font:1.1rem/1.5 Georgia,serif;
+  }
+  #film-transcript div { max-width:58ch; margin:auto }
+  h3 { font:600 .84rem system-ui,sans-serif; margin:0 }
+  #film-transcript p { margin:.4em 0 1.1em }
+  :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+  @media(max-width:660px) {
+    nav { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)) }
+    header { padding-right:2px; gap:0 }
+    footer { padding:0 12px }
+    .switcher button { flex-direction:column; font-size:.98rem; text-wrap:balance; gap:.3rem }
+  }
+  @media(max-height:460px) {
+    header,footer,.switcher button { min-height:44px }
+    nav span,dialog time { display:none }
+    nav button { min-height:44px; font-size:.76rem }
+    dialog { width:min(96vw,calc((100dvh - 151px) * 16 / 9)) }
+  }
+  @media(prefers-reduced-motion:no-preference){
+    .watch svg{transition:transform .3s}
+    .watch:hover svg{transform:scale(1.12)}
+    dialog[open]{animation:appear .3s ease-out}
+    @keyframes appear{from{opacity:0;transform:translateY(10px)}}
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import film from '@/data/season-film.json';
+
+const totals = [
+  ['Matches', '108'], ['Runs', '2,236'], ['Wickets', '58'],
+  ['Batting average', '24.30'], ['Strike rate', '139.84'], ['Hundreds', '2'], ['Fifties', '8']
+];
+const duration = Math.floor(film.duration / 60) + ':' + String(film.duration % 60).padStart(2, '0');
+const matches = new Map<string, { event: string; figures: string[]; report?: string }>();
+for (const shot of film.shots) {
+  if (shot.shot === 'opening' || !shot.date || !shot.event || !shot.value) continue;
+  // The Waverly spell and chase are two shots from the same match.
+  const match = matches.get(shot.date) ?? {
+    event: shot.event,
+    figures: [] as string[],
+    report: film.chapters.find(c => c.at === shot.at && /^\/field-notes\/[^/]+\/?$/.test(c.url))?.url
+  };
+  match.figures.push([shot.value, shot.unit].filter(Boolean).join(' '));
+  matches.set(shot.date, match);
+}
+---
+<section class="season" aria-labelledby="season-2026">
+  <div class="play-section-head">
+    <div>
+      <span class="play-eyebrow">My season · All formats</span>
+      <h2 id="season-2026">{film.title}</h2>
+    </div>
+    <a class="screening" href="/films/?film=season" data-astro-reload>
+      <span aria-hidden="true">▶</span> Watch the film · {duration}
+    </a>
+  </div>
+  <dl class="totals">
+    {totals.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>
+  <details>
+    <summary>Season scorebook · {matches.size} matches from the film</summary>
+    <ol>
+      {Array.from(matches, ([date, match]) => (
+        <li>
+          <span class="date">{date}</span>
+          {match.report ? <a href={match.report}>{match.event} ↗</a> : <span>{match.event}</span>}
+          <div class="figures">{match.figures.map(figure => <span>{figure}</span>)}</div>
+        </li>
+      ))}
+    </ol>
+    <a class="play-link" href="/story/#rangpur-discipline">Where I learned my routine in Rangpur ↗</a>
+  </details>
+</section>
+<style>
+  .season { margin-bottom: 40px; }
+  .season h2 { scroll-margin-top: 24px; }
+  .screening { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; }
+  .season a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .totals { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 18px 0; margin: 0; border-block: 1px solid var(--surface-line); }
+  dt, .date { font: 11px/1.5 var(--font-mono); color: var(--ink-secondary); }
+  dd { font: 22px var(--font-mono); margin: 5px 0 0; }
+  summary { cursor: pointer; padding: 16px 0; font: 12px/1.5 var(--font-mono); }
+  ol { padding: 0; list-style: none; margin: 0; }
+  li { display: grid; grid-template-columns: 105px 1fr auto; gap: 14px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--surface-line); font: 12px/1.5 var(--font-mono); }
+  li a { text-decoration: underline; text-underline-offset: 4px; }
+  .figures { display: grid; text-align: right; }
+  details > a { display: inline-block; padding: 14px 0; }
+  @media(max-width: 760px) {
+    .season h2 { margin-bottom: 0; }
+    .totals { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px 3px; }
+    .totals div { grid-column: span 3; }
+    .totals div:nth-child(-n+3) { grid-column: span 4; }
+    dt { font-size: 10px; }
+    dd { font-size: 17px; }
+    li { grid-template-columns: 1fr; gap: 4px; }
+    .figures { text-align: left; }
+  }
+</style>

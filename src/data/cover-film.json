@@ -1,0 +1,157 @@
+{
+  "title": "What the scorecard left out",
+  "duration": 46,
+  "chapters": [
+    {
+      "at": 0,
+      "label": "The over",
+      "action": "See my cricket record",
+      "url": "/play/cricket/"
+    },
+    {
+      "at": 8,
+      "label": "Home",
+      "action": "Read the first chapter",
+      "url": "/story/#dinajpur-foundation"
+    },
+    {
+      "at": 12,
+      "label": "66 km",
+      "action": "Read about Rangpur",
+      "url": "/story/#rangpur-discipline"
+    },
+    {
+      "at": 20,
+      "label": "Peers",
+      "action": "Read the SkyBridge chapter",
+      "url": "/story/#skybridge"
+    },
+    {
+      "at": 30,
+      "label": "Last ball",
+      "action": "Set your own field",
+      "url": "/garage/captains-view/"
+    },
+    {
+      "at": 40,
+      "label": "The note",
+      "action": "Read the match report",
+      "url": "/field-notes/seven-to-defend-swat-vs-hurricanes/"
+    }
+  ],
+  "shots": [
+    {
+      "at": 0,
+      "shot": "question",
+      "lines": [
+        "Why do I keep replaying",
+        "a match we won?"
+      ],
+      "direction": "Florida at sunset. Nafi studies the ball in his right hand. The seam turns under his thumb."
+    },
+    {
+      "at": 4,
+      "shot": "wide",
+      "lines": [
+        "Seven runs to defend.",
+        "And I bowled wide."
+      ],
+      "direction": "Look down the pitch. The ball slips past the crease. The umpire stretches both arms out."
+    },
+    {
+      "at": 8,
+      "shot": "book",
+      "lines": [
+        "I learned early what a number",
+        "can leave out."
+      ],
+      "direction": "The crease becomes a page. Young Nafi reads by a window. A red ribbon hangs from the spine."
+    },
+    {
+      "at": 12,
+      "shot": "bus",
+      "lines": [
+        "I was twelve. My new school was",
+        "66 kilometres from Dinajpur."
+      ],
+      "direction": "The window becomes a bus window. Fields slide by. He holds the same book against his chest."
+    },
+    {
+      "at": 16,
+      "shot": "gate",
+      "lines": [
+        "It felt like another country."
+      ],
+      "direction": "Pull back. A boy walks alone toward the vast school gates, a strip of red on his bag."
+    },
+    {
+      "at": 20,
+      "shot": "peers",
+      "lines": [
+        "At SkyBridge Associates,",
+        "I saw why leaders need peers."
+      ],
+      "direction": "The gate gives way to Good to Great on a round table. Pull back to show a circle of peers."
+    },
+    {
+      "at": 24,
+      "shot": "conversation",
+      "lines": [
+        "Who do you call",
+        "when everyone calls you?"
+      ],
+      "direction": "Two peers face each other. One speaks and the other leans in."
+    },
+    {
+      "at": 27,
+      "shot": "reply",
+      "lines": [
+        "Someone who’s felt",
+        "that pressure too."
+      ],
+      "direction": "The listener nods. The red circle of the table becomes the seam of the cricket ball."
+    },
+    {
+      "at": 30,
+      "shot": "reset",
+      "lines": [
+        "I knew that feeling."
+      ],
+      "direction": "Back at the bowling mark. His eyes lift from the seam to the batter."
+    },
+    {
+      "at": 33,
+      "shot": "run",
+      "lines": [
+        "After those wides, could I trust",
+        "myself with the last ball?"
+      ],
+      "direction": "Track the run-up, bound, plant and right-arm release in profile."
+    },
+    {
+      "at": 36.5,
+      "shot": "straight",
+      "lines": [
+        "Full and straight.",
+        "He pushed it back."
+      ],
+      "direction": "The ball pitches on line, meets a straight bat and rolls back. Hold for one quiet beat."
+    },
+    {
+      "at": 40,
+      "shot": "write",
+      "lines": [
+        "We won by three."
+      ],
+      "direction": "The ball becomes a full stop. Nafi opens his notebook after the match."
+    },
+    {
+      "at": 42.5,
+      "shot": "note",
+      "lines": [
+        "I wrote about the wides."
+      ],
+      "direction": "Close on the handwritten match title. The red ribbon is still there."
+    }
+  ]
+}

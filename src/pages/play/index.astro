@@ -1,8 +1,12 @@
 ---
+import CircuitReturn from '@/components/CircuitReturn.astro';
+import ChapterLink from '@/components/ChapterLink.astro';
 import PlayLayout from '@/components/telemetry/PlayLayout.astro';
 import { playLinks } from '@/data/play-config';
 ---
 <PlayLayout title="A little play" description="I play league cricket in Florida, follow Formula 1, and pick a fantasy football squad each week. Here you can follow my teams and results, explore the season dashboards, or make a prediction of your own.">
+  <CircuitReturn />
+  <ChapterLink order={9} label="Weekend cricket in Florida" />
   <section aria-labelledby="lineup-title">
     <div class="play-section-head"><div><span class="play-eyebrow">The lineup</span><h2 id="lineup-title">Follow along. Make a call.</h2></div><span class="play-stamp">05 ways to follow the games</span></div>
     <div class="play-grid">

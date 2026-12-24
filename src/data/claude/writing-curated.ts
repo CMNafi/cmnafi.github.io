@@ -101,11 +101,11 @@ export const CRICKET: Record<string, NonNullable<WritingItem['cricketStats']>> =
     outcome: 'Won by 8 wickets',
     scoreline: 'TPCC 129/7 (16) · Bengals 133/2 (15.2)',
   },
-  'seven-to-defend-swat-vs-royal-phoenix': {
-    matchup: 'SWAT vs Royal Phoenix',
+  'seven-to-defend-swat-vs-hurricanes': {
+    matchup: 'SWAT vs Hurricanes',
     highlightStat: '29 off 24, then defended 7 in the last over',
     outcome: 'Won by 3 runs',
-    scoreline: 'SWAT 95/6 (16) · Royal Phoenix needed 7 off the last over',
+    scoreline: 'SWAT 95/6 (16) · Hurricanes needed 7 off the last over',
   },
 };
 
@@ -129,7 +129,7 @@ export const BOOKS: Record<string, NonNullable<WritingItem['bookMeta']>> = {
     author: 'Jim Collins',
     theme: 'Founders & Systems',
     personalContextNote:
-      'Read in the summer of 2021, while I was interning at Skybridge Associates. My mentor and the firm’s CEO suggested it.',
+      'Read in the summer of 2021, while I was interning at SkyBridge Associates. My mentor and the firm’s CEO suggested it.',
   },
   'shoe-dog': { author: 'Phil Knight', theme: 'Founders & Systems' },
   'the-everything-store': { author: 'Brad Stone', theme: 'Founders & Systems' },

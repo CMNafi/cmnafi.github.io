@@ -1,0 +1,38 @@
+---
+const {i}=Astro.props;
+---
+<svg viewBox="0 0 400 320" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        {[70,112,145].map(r=><circle cx="200" cy="160" r={r} opacity=".13" stroke-dasharray="2 6"/>)}
+        {i===0 && <g>
+          <path d="M200 247 Q145 200 48 222 V76 Q144 53 200 100 Q256 53 352 76 V222 Q255 200 200 247 V100"/>
+          <path d="M48 89 L32 92 V240 Q129 220 200 255 Q271 220 368 240 V92 L352 89"/>
+          {Array.from({length:6},(_,j)=><path transform={'translate(0 '+j*17+')'} d="M72 100 Q123 90 174 115 M226 115 Q277 90 328 100" opacity=".58"/>)}
+          <path class="gold" d="M266 75 V152 L281 136 L296 152 V69 Z" fill="currentColor"/>
+        </g>}
+        {i===1 && <g>
+          <circle cx="200" cy="160" r="74"/>
+          <ellipse cx="200" cy="160" rx="36" ry="74"/>
+          <path d="M126 160 H274 M136 123 Q200 146 264 123 M136 197 Q200 174 264 197"/>
+          {[0,60,120,180,240,300].map(angle=><g transform={'rotate('+angle+' 200 160)'}>
+            <path d="M236 42 A123 123 0 0 1 284 70"/>
+            <circle cx="200" cy="37" r="10" class="gold" stroke-width="3"/>
+            <path class="gold" d="M175 60 Q200 41 225 60" stroke-width="4"/>
+          </g>)}
+        </g>}
+        {i===2 && <g>
+          {Array.from({length:10},(_,j)=><path transform={'translate(0 '+j*7+')'} d="M40 54 C182 54 208 196 360 196 M40 196 C182 196 208 54 360 54" class={j===4?'gold':''}/>)}
+          <circle cx="200" cy="157" r="32" fill="#10392f"/><path class="gold" d="M188 149 a12 12 0 1 1 16 11 q-4 2 -4 7 M200 177 v1" stroke-width="5"/>
+        </g>}
+        {i===3 && <g>
+          {[0,1,2].map(j=><g transform={'translate(0 '+j*88+')'}><rect x="45" y="43" width="94" height="56" rx="6"/><path d="M62 62 H119 M62 75 H96 M139 71 Q188 71 200 159" /></g>)}
+          <path class="gold" d="M200 159 H254 M241 146 L254 159 L241 172" stroke-width="4"/>
+          <rect x="265" y="89" width="98" height="140" rx="7"/><path d="M282 114 H341 M282 127 H322 M282 202 H345"/><path class="gold" d="M292 167 L309 182 L338 146" stroke-width="5"/>
+        </g>}
+        {i===4 && <g>
+          <ellipse cx="200" cy="160" rx="143" ry="140"/><ellipse cx="200" cy="160" rx="88" ry="96" stroke-dasharray="5 5"/>
+          <path d="M186 109 H214 V211 H186 Z M180 117 H220 M180 203 H220"/>
+          {[[200,80],[107,138],[284,103],[300,230],[86,213],[145,51],[251,203],[160,225],[243,46],[200,238],[120,264]].map(([cx,cy])=><circle cx={cx} cy={cy} r="5" fill="currentColor"/>)}
+          <path class="gold" d="M200 226 L199 116 Q243 107 310 66" stroke-width="3"/>
+          <circle class="gold" cx="310" cy="66" r="8" fill="currentColor"/>
+        </g>}
+      </svg><style>svg{display:block;width:100%;color:#d7f5e7}.gold{color:#ff925d}</style>

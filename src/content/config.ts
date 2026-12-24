@@ -6,6 +6,7 @@ const fieldNotes = defineCollection({
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),
+    matchDate: z.coerce.date().optional(),
     updatedAt: z.coerce.date().optional(),
     category: z.enum(['Books', 'Finance', 'Cricket', 'Brewing']),
     subCategory: z.enum(['Venture Capital', 'Private Equity', 'Public Equities', 'Macro', 'General']).optional(),

@@ -1,4 +1,6 @@
 ---
+import CircuitReturn from '@/components/CircuitReturn.astro';
+import StoryReturn from '@/components/StoryReturn.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
@@ -12,9 +14,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 const record = [
   { org: 'Dasseti', role: 'Solutions Engineer', when: '2023 to now', where: 'Remote' },
-  { org: 'BlackRock', role: 'Analyst, Data and AI', when: '2022 to 2023', where: 'Wilmington, DE' },
-  { org: 'SkyBridge', role: 'Data Scientist', when: '2021 to 2022', where: 'New York, NY' },
-  { org: 'Mayo Clinic', role: 'AI Intern', when: '2021 to 2022', where: 'Rochester, MN' }
+  { org: 'BlackRock', role: 'Analyst, Data and AI', when: '2022 to 2023', where: '' },
+  { org: 'SkyBridge Associates', role: 'Data Scientist', when: '2021 to 2022', where: 'Remote' },
+  { org: 'Mayo Clinic', role: 'AI Intern', when: '2021', where: 'Rochester, MN' }
 ];
 
 const education = [
@@ -29,13 +31,17 @@ const education = [
   canonical="/story"
 >
   <article class="story">
+    <script is:inline>
+      if (location.hash === '#blackrock-wilmington') history.replaceState(history.state, '', '#blackrock');
+    </script>
+    <div class="reading-line" aria-hidden="true"></div>
+    <CircuitReturn />
     <header class="story-head">
       <p class="story-eyebrow">Story · {chapters.length} short chapters</p>
       <h1>The newest person <br />in the <em>room.</em></h1>
       <p class="dek">
-        I left home at twelve and have moved a few times since: a military school, China, a small town in
-        Iowa, and now Florida. Each time I had to learn how a new place worked. This is a short account of
-        that.
+        I left home at twelve for military school. In China, then in Iowa, I had to learn how a new place worked.
+        At SkyBridge Associates I started asking a different question. What makes people feel safe enough to speak up?
       </p>
     </header>
 
@@ -45,7 +51,7 @@ const education = [
           <li>
             <a href={`#${chapter.slug}`}>
               <span class="ci-num">{pad(chapter.data.order)}</span>
-              <span class="ci-place">{chapter.data.place.split(',')[0]}</span>
+              <span class="ci-place">{['Remote','United States'].includes(chapter.data.place) ? chapter.data.organization.split(' ')[0] : chapter.data.place.split(',')[0]}</span>
             </a>
           </li>
         ))}
@@ -67,6 +73,7 @@ const education = [
           <div class="chapter-body">
             <Content />
           </div>
+          <StoryReturn chapter={chapter.data.order} />
         </div>
       </section>
     ))}
@@ -85,8 +92,8 @@ const education = [
         <div>
           <h3>Formula 1</h3>
           <p>
-            I follow it the way some people follow theology, which is why the projects page here is called
-            the Garage. Read it as affection, not engineering.
+            I follow it the way some people follow theology. That’s why the pages on this site are stops on a
+            <a href="/explore/">circuit</a>, and why I call my collection of projects the <a href="/garage/">Garage</a>.
           </p>
         </div>
         <div>
@@ -354,6 +361,21 @@ const education = [
     .chapter-meta { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
     .record-list li { grid-template-columns: minmax(0, 1fr); }
     .r-when { text-align: left; }
+  }
+
+  .chapter:target h2 { text-decoration: underline var(--accent) 2px; text-underline-offset: .16em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes readStory { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes chapterIn { from { opacity: .25; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+    .story-head { animation: chapterIn .55s ease-out; }
+    @supports (animation-timeline: scroll()) {
+      .reading-line {
+        position: fixed; inset: 0 0 auto; height: 4px; background: var(--accent); z-index: 1000;
+        transform-origin: left; animation: readStory linear both; animation-timeline: scroll(root);
+      }
+      .chapter h2 { animation: chapterIn linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    }
   }
 
   @media print {

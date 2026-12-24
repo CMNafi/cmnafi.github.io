@@ -5,6 +5,8 @@
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CircuitReturn from '@/components/CircuitReturn.astro';
+import ChapterLink from '@/components/ChapterLink.astro';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) =>
@@ -25,6 +27,7 @@ const hrefOf = (p: (typeof projects)[number]) =>
   canonical="/garage"
 >
   <div class="s-page" data-garage>
+    <CircuitReturn />
     <header>
       <p class="s-eyebrow">Garage · {projects.length} projects</p>
       <h1 class="s-title">Small tools I wanted and <em>couldn’t find.</em></h1>
@@ -34,6 +37,7 @@ const hrefOf = (p: (typeof projects)[number]) =>
         none of them were made for an employer.
       </p>
     </header>
+    <ChapterLink order={8} label="How I translate between clients and software" />
 
     <div class="garage-controls">
       <div class="s-chips" role="group" aria-label="Filter projects">

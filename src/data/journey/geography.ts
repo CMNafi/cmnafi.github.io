@@ -5,8 +5,6 @@ export const places: Place[] = [
   {id:'changshu',label:'UWC Changshu',lat:31.6539,lon:120.7522,note:'A full scholarship at sixteen. A new language, a shared campus, and two years of learning self-reliance.',href:'/story/#changshu-uwc'},
   {id:'decorah',label:'Decorah',lat:43.3017,lon:-91.7896,note:'Luther College: a Data Science degree, a Computer Science minor, and four Iowa winters.',href:'/story/#decorah-luther'},
   {id:'rochester',label:'Rochester',lat:44.0121,lon:-92.4802,note:'Mayo Clinic, healthcare and research. Messy real-world data is the job.',href:'/story/#rochester-mayo'},
-  {id:'nyc',label:'New York',lat:40.7128,lon:-74.0060,note:'SkyBridge Associates, alternative investments. A useful narrative helps people read the numbers.',href:'/field-notes/good-to-great/'},
-  {id:'wilmington',label:'Wilmington',lat:39.7391,lon:-75.5398,note:'BlackRock, asset management. A trillion dollars is a spreadsheet, risk, and storytelling problem.',href:'/field-notes/blackstone-vs-blackrock/'},
   {id:'tampa',label:'Tampa Bay',lat:27.9506,lon:-82.4572,note:'The regional reference for this chapter. I work remotely at Dasseti in institutional fintech and play weekend league cricket.',href:'/garage/'}
 ];
 export type Vec3 = [number,number,number];

@@ -1,0 +1,57 @@
+---
+import season from '@/data/season-film.json';
+
+const scores = season.shots
+  .filter(shot => ['drive','pair','first','second','quarter','semi','eagles'].includes(shot.shot))
+  .map(({date,value,unit}) => ({
+    date: date!.replace(/[A-Z]{3}/, month => month[0]+month.slice(1).toLowerCase()),
+    score: value + ' ' + unit!.replace('not out · ', 'off ')
+  }));
+---
+<cricket-ground data-scores={JSON.stringify(scores)}>
+  <button class="ground" type="button" aria-label="Play another shot" aria-describedby="shot-help">
+    <canvas aria-hidden="true"></canvas>
+    <span id="shot-help">Tap the field to play the next shot</span>
+  </button>
+  <div class="foot">
+    <a href="/play/cricket/#season-2026" title="Open the 2026 scorebook">
+      <span class="date">{scores[0].date}</span>
+      <span class="score">{scores[0].score}</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+    <button class="toggle" type="button" aria-label="Pause animation">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M4 3H6V13H4ZM10 3H12V13H10Z"/>
+        <path class="play" d="M4 2L13 8L4 14Z"/>
+      </svg>
+    </button>
+  </div>
+</cricket-ground>
+<script>
+  import '../lib/cricketGround';
+</script>
+<style>
+  cricket-ground {display:block;position:relative;isolation:isolate;color:#1f4439}
+  button {background:transparent;color:inherit;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+  .ground,canvas {display:block;width:100%;height:clamp(135px,24svh,258px)}
+  .ground {position:relative;overflow:hidden}
+  #shot-help {position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font:italic .96rem Georgia,serif;opacity:0;color:#486057;pointer-events:none}
+  .ground:focus-visible #shot-help {opacity:1}
+  @media(hover:hover){.ground:hover #shot-help{opacity:1}}
+  .foot {position:relative;display:flex;justify-content:center;align-items:center;padding:0 0 max(.7rem,env(safe-area-inset-bottom))}
+  a {color:inherit;display:inline-flex;gap:.8rem;align-items:center;text-decoration:none;min-height:44px}
+  .date {font:500 .68rem system-ui,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#52665b}
+  .score {font:italic 1rem Georgia,serif;border-left:1px solid #21443b40;padding-left:.8rem}
+  a:hover .score {text-decoration:underline;text-underline-offset:4px}
+  .toggle {position:absolute;right:clamp(4px,3vw,52px);width:44px;height:44px;display:grid;place-items:center}
+  .play,[data-paused] .pause {display:none}
+  [data-paused] .play {display:block}
+  :focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+  @media(prefers-reduced-motion:no-preference){#shot-help{transition:opacity .25s}}
+  @media(max-width:600px){
+    .ground,canvas{height:clamp(118px,20svh,180px)}
+    .date{font-size:.61rem}.score{font-size:.91rem}a{gap:.55rem}
+  }
+  @media(max-height:540px){.ground,canvas{height:105px}}
+</style>

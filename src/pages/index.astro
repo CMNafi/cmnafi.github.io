@@ -1,279 +1,85 @@
 ---
-/**
- * Homepage: who Nafi is, the three things he keeps doing, the latest writing,
- * the tools that are live, and how to reach him. Copy follows STORY.md.
- */
-import { getCollection } from 'astro:content';
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import { siteConfig } from '@/config/site';
-
-const notes = (await getCollection('field-notes'))
-  .filter((n) => !n.data.draft && n.data.category.trim() !== 'Brewing')
-  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-const recent = notes.slice(0, 5);
-
-const tools = (await getCollection('projects'))
-  .filter((p) => p.data.status === 'live' && !['play', 'world-cup-corner'].includes(p.slug))
-  .sort((a, b) => b.data.priority - a.data.priority || a.data.title.localeCompare(b.data.title))
-  .slice(0, 4);
-
-const day = (d: Date) =>
-  d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'UTC' });
-const firstSentence = (text: string) => text.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? text;
-
-const habits = [
-  {
-    habit: 'Numbers into stories',
-    name: 'Field Notes',
-    href: '/field-notes',
-    note: `${notes.length} notes on how capital moves, the books I read, and the close finishes in league cricket.`
-  },
-  {
-    habit: 'Problems into tools',
-    name: 'Garage',
-    href: '/garage',
-    note: 'Small tools I wanted and couldn’t find. I build them with AI coding tools.'
-  },
-  {
-    habit: 'Matches into memory',
-    name: 'Play',
-    href: '/play',
-    note: 'League cricket in Florida, Formula 1, and a fantasy football squad I have to live with every week.'
-  }
-];
-
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: siteConfig.author,
-  url: siteConfig.siteUrl,
-  jobTitle: 'Solutions Engineer',
-  worksFor: { '@type': 'Organization', name: 'Dasseti' },
-  sameAs: siteConfig.socialLinks.filter((l) => l.href.startsWith('http')).map((l) => l.href)
-};
+import CricketGround from '@/components/CricketGround.astro';
 ---
-
-<BaseLayout canonical="/">
-  <Fragment slot="head">
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(personLd)} />
-  </Fragment>
-
-  <div class="s-page home">
-    <section class="home-intro">
-      <div class="home-intro__text">
-        <p class="s-eyebrow">Solutions engineer · Land O’ Lakes, Florida</p>
-        <h1 class="s-title">Learn the room. <em>Then translate.</em></h1>
-        <p class="s-lede">
-          I’m Nafi. I work at Dasseti, where I sit between investment teams and the software they run due
-          diligence on, and translate in both directions. Before that I worked at BlackRock, SkyBridge and
-          Mayo Clinic.
-        </p>
-        <p class="s-lede">
-          I left home at twelve for military school and have been learning new places since.
-          <a href="/story">Read the story</a>, or <a href={`mailto:${siteConfig.email}`}>send me an email</a>.
-        </p>
-      </div>
-      <img
-        class="home-intro__photo"
-        src="/profile.jpg"
-        alt="C M Nafi"
-        width="1080"
-        height="1080"
-        decoding="async"
-      />
-    </section>
-
-    <section class="s-section" aria-labelledby="home-habits">
-      <div class="s-section-head">
-        <h2 id="home-habits">The same habit, three places</h2>
-      </div>
-      <div class="home-habits">
-        {habits.map((h) => (
-          <a class="home-habit" href={h.href}>
-            <span class="home-habit__habit">{h.habit}</span>
-            <span class="home-habit__name">{h.name} <span aria-hidden="true">→</span></span>
-            <span class="home-habit__note">{h.note}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section class="s-section" aria-labelledby="home-writing">
-      <div class="s-section-head">
-        <h2 id="home-writing">Recent writing</h2>
-        <a class="s-more" href="/field-notes">All {notes.length} notes</a>
-      </div>
-      <ul class="s-rows" role="list">
-        {recent.map((note) => (
-          <li>
-            <a class="s-row" href={`/field-notes/${note.slug}`}>
-              <time class="s-row__meta" datetime={note.data.publishedAt.toISOString()}>{day(note.data.publishedAt)}</time>
-              <span>
-                <span class="s-row__title">{note.data.title}</span>
-                <span class="s-row__note">{note.data.excerpt}</span>
-              </span>
-              <span class="s-row__tag">{note.data.category.trim()}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="s-section" aria-labelledby="home-tools">
-      <div class="s-section-head">
-        <h2 id="home-tools">Tools you can try</h2>
-        <a class="s-more" href="/garage">The whole Garage</a>
-      </div>
-      <ul class="s-rows" role="list">
-        {tools.map((tool) => (
-          <li>
-            <a class="s-row" href={tool.slug === 'form-adv-data-finder' ? `/garage/${tool.slug}` : tool.data.liveUrl || `/garage/${tool.slug}`}>
-              <span class="s-row__meta">{tool.data.category}</span>
-              <span>
-                <span class="s-row__title">{tool.data.title}</span>
-                <span class="s-row__note">{firstSentence(tool.data.summary)}</span>
-              </span>
-              <span class="s-row__tag s-row__tag--live">Live</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="s-section home-contact" aria-labelledby="home-contact">
-      <h2 class="home-contact__title" id="home-contact">Say hello.</h2>
-      <p class="s-lede">
-        If something here was useful, or wrong, I’d like to hear about it. A question about a Field Note
-        or a cricket match is welcome too.
-      </p>
-      <a class="home-contact__email" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-    </section>
-  </div>
-</BaseLayout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>C M Nafi</title>
+    <meta name="description" content="C M Nafi’s personal site. My story, field notes, projects and cricket." />
+    <link rel="canonical" href="https://www.cmnafi.com/" />
+    <meta property="og:title" content="C M Nafi" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.cmnafi.com/" />
+    <meta property="og:image" content="https://www.cmnafi.com/profile.jpg" />
+    <meta name="theme-color" content="#faf8f3" />
+    <script is:inline>
+      if (['season', 'scorecard'].includes(new URLSearchParams(location.search).get('film'))) {
+        location.replace('/films/' + location.search);
+      }
+      function openPreviousSection() {
+        const hash = location.hash;
+        if (hash === '#start-here') return location.replace('/explore/');
+        if (/^#(unified-story|story-act-[1-4]|professional)$/.test(hash)) {
+          location.replace('/atlas/' + location.search + hash);
+        } else if (/^#(scene-[a-z]+|intro|explore|home-notebook|garage|beta-lab|connect)$/.test(hash)) {
+          location.replace('/journey/' + location.search + hash);
+        }
+      }
+      openPreviousSection();
+      window.addEventListener('hashchange', openPreviousSection);
+    </script>
+  </head>
+  <body>
+    <main>
+      <img src="/profile.jpg" width="1080" height="1080" alt="" fetchpriority="high" />
+      <h1>C M Nafi</h1>
+      <a href="/explore/">Enter <span aria-hidden="true">→</span></a>
+    </main>
+    <CricketGround />
+  </body>
+</html>
 
 <style>
-  .home-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(200px, 26vw, 320px);
-    align-items: end;
-    gap: 2rem clamp(2rem, 6vw, 5rem);
-  }
+  body { display:grid; grid-template-rows:1fr auto; min-height:100vh; min-height:100svh; margin: 0; background: #faf8f3; color: #162e26; }
+  main {
+    box-sizing: border-box;
 
-  .home-intro__photo {
-    width: 100%;
+
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: clamp(2rem, 10svh, 7rem) 1rem 0;
+  }
+  @media(max-height:540px){main{padding-top:1rem}main img{width:66px}main h1{font-size:2.6rem;margin:.6rem 0}}
+  img {
+    width: clamp(6rem, 15vmin, 9rem);
     height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: 50% 20%;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--surface-line);
+    border-radius: 50%;
   }
-
-  .home-habits {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  h1 {
+    margin: 1.6rem 0 1.25rem;
+    font: 400 clamp(3.25rem, 10vw, 6.25rem)/1.04 Georgia, serif;
+    letter-spacing: -.055em;
+    word-spacing: -.08em;
   }
-
-  .home-habit {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 1.6rem 1.75rem 1.75rem 0;
-    border-bottom: 1px solid var(--surface-line);
-  }
-
-  .home-habit + .home-habit {
-    padding-left: 1.75rem;
-    border-left: 1px solid var(--surface-line);
-  }
-
-  .home-habit__habit {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: .8rem;
+    min-height: 44px;
+    padding: 0 .4rem;
+    text-decoration: none;
+    color: inherit;
+    font: 500 .78rem/1.5 system-ui, sans-serif;
     text-transform: uppercase;
-    color: var(--ink-tertiary);
+    letter-spacing: .2em;
   }
-
-  .home-habit__name {
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: var(--ink-primary);
-    transition: color var(--dur-fast) var(--ease-mechanical);
-  }
-
-  .home-habit__name span {
-    display: inline-block;
-    font-size: 0.7em;
-    color: var(--ink-tertiary);
-    transition: transform var(--dur-base) var(--ease-instrument), color var(--dur-fast) var(--ease-mechanical);
-  }
-
-  .home-habit:hover .home-habit__name,
-  .home-habit:focus-visible .home-habit__name,
-  .home-habit:hover .home-habit__name span,
-  .home-habit:focus-visible .home-habit__name span {
-    color: var(--accent);
-  }
-
-  .home-habit:hover .home-habit__name span,
-  .home-habit:focus-visible .home-habit__name span {
-    transform: translateX(4px);
-  }
-
-  .home-habit__note {
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    color: var(--ink-secondary);
-  }
-
-  .home-contact__title {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-weight: 300;
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    color: var(--ink-primary);
-  }
-
-  .home-contact__email {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding-bottom: 0.2rem;
-    border-bottom: 1px solid var(--accent);
-    font-family: var(--font-serif);
-    font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-    color: var(--ink-primary);
-    transition: color var(--dur-fast) var(--ease-mechanical);
-  }
-
-  .home-contact__email:hover,
-  .home-contact__email:focus-visible {
-    color: var(--accent);
-  }
-
-  @media (max-width: 760px) {
-    .home-intro {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .home-intro__photo {
-      order: -1;
-      width: 132px;
-      aspect-ratio: 1;
-    }
-
-    .home-habits {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .home-habit,
-    .home-habit + .home-habit {
-      padding: 1.4rem 0;
-      border-left: 0;
-    }
+  span { font: 1.45rem Georgia, serif; letter-spacing: normal; }
+  a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+  @media (prefers-reduced-motion: no-preference) {
+    span { transition: transform .22s ease; }
+    a:is(:hover,:focus-visible) span { transform: translateX(5px); }
   }
 </style>

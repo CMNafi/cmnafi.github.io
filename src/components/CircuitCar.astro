@@ -1,0 +1,89 @@
+---
+interface Props { mobile?: boolean }
+const { mobile = false } = Astro.props;
+const prefix = mobile ? 'car-short-' : 'car-long-';
+const paint = (name: string) => 'url(#' + prefix + name + ')';
+const finishes = {
+  carbon: ['#030813', '#37516b', '#0a1220', '#1a2c46', '#02040a'],
+  tyre: ['#04060b', '#212837', '#0e1219', '#282d36', '#03050b'],
+  body: ['#060c23', '#2053a2', '#102966', '#071331', '#04091b'],
+  red: ['#9e0628', '#ff5938', '#ff1637', '#dc092c', '#85061f'],
+  gold: ['#e96709', '#fff6aa', '#ffda27', '#ff9e0c', '#cb4b02'],
+};
+---
+<g data-car pointer-events="none" aria-hidden="true">
+  <g transform={mobile?'scale(.62)':'scale(1)'} stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      {Object.entries(finishes).map(([name, colors]) =>
+        <linearGradient id={prefix+name} x1="0" y1="0" x2="0" y2="1">
+          {colors.map((color,i)=><stop offset={i/4} stop-color={color}/>)}
+        </linearGradient>
+      )}
+      <radialGradient id={prefix+'helmet'} cx=".38" cy=".26" r=".78">
+        <stop stop-color="#fffbd2"/><stop offset=".4" stop-color="#ffb718"/>
+        <stop offset="1" stop-color="#e73914"/>
+      </radialGradient>
+    </defs>
+
+    <g class="sparks" opacity="0" fill="none" stroke-width=".75">
+      <path d="M-24 -3l-12 -2 M-31 3l-9 1.8 M-32 .2h-6" stroke="#ffb637"/>
+      <path d="M-26 -2l-7 -.6 M-27 2l-8 .7" stroke="#fff6c5"/>
+    </g>
+    <g fill="#01040d" transform="translate(-.6 1.35)">
+      <ellipse rx="30" ry="11" opacity=".32"/>
+      <path d="M-29-9H-23L-22-12H-13L-12-8H8L13-12H22L23-12.5H28V12.5H23L22 12H13L8 8H-12L-13 12H-22L-23 9H-29Z" opacity=".66"/>
+    </g>
+
+    <!-- Floor, suspension wishbones and the venturi exits. -->
+    <path d="M-25-5L-15-5L-11-8H7L9-4L16-2V2L9 4L7 8H-11L-15 5H-25Z" fill={paint('carbon')}/>
+    {[-1,1].map(side=><g transform={'scale(1 '+side+')'}>
+      <path d="M-21 8L-14 2L-15 8L-9 4 M10 2L14 8L16 2L20 8L22 1 M18 8L14 2" fill="none" stroke="#050b17" stroke-width="1.15"/>
+      <path d="M11 2L15 7 M16 2L20 7 M-20 7L-14 2" stroke="#7293be" stroke-width=".38"/>
+      <path d="M-26 2L-19 2L-22 4H-26Z" fill="#050814"/>
+      <path d="M-13 5L-10 7.6H7L8 6" stroke="#88b9ff" stroke-width=".45" fill="none"/>
+      <!-- Slicks with a red sidewall and a narrow shoulder highlight. -->
+      {[{x:-18,w:9.6,y:9.25,h:6.4},{x:17.1,w:9,y:9.55,h:5.75}].map(({x,w,y,h})=>
+        <g transform={'translate('+x+' '+y+')'}>
+          <rect x={-w/2} y={-h/2} width={w} height={h} rx="1.35" fill={paint('tyre')} stroke="#01030b" stroke-width=".65"/>
+          <path d={'M-3.6 '+(h/2-.45)+'h7.2'} stroke="#ff3a46" stroke-width=".85"/>
+          <path d={'M-3.2 '+(-h/2+.52)+'h6.4'} stroke="#748498" stroke-width=".52"/>
+        </g>
+      )}
+    </g>)}
+
+    <!-- Carbon wings and front flaps curve away from the yellow nose. -->
+    <rect x="-28.85" y="-8.8" width="5.55" height="17.6" rx=".7" fill={paint('carbon')} stroke="#050918" stroke-width=".5"/>
+    <path d="M-27.9-8V8" stroke="#ff2342" stroke-width="1.9"/>
+    <path d="M-25.1-7.8V7.8" stroke="#839cc2" stroke-width=".6"/>
+    {[-1,1].map(side=><g transform={'scale(1 '+side+')'}>
+      <path d="M-29 8.7H-23" stroke="#ff6b49" stroke-width="1.05"/>
+      <path d="M22 1Q24 5 22.8 12H27Q27.7 6 29 1L28 0H22Z" fill={paint('carbon')} stroke="#050819" stroke-width=".5"/>
+      <path d="M25.6 2Q26.5 5 24 11 M23.5 2Q25.3 5 23.5 9.5" stroke="#6787b5" stroke-width=".48" fill="none"/>
+      <path d="M28.5 1.7L26.4 11.5" stroke="#ffbb17" stroke-width="1.2"/>
+      <path d="M22.35 12L27.6 12" stroke="#ff3143" stroke-width="1.15"/>
+    </g>)}
+
+    <!-- Sculpted sidepods and tapered engine cover. -->
+    <path d="M-24-1.9L-15-3Q-10-3.5-6-6.9L4-7Q7-7 8-4L20-1.7V1.7L8 4Q7 7 4 7L-6 6.9Q-10 3.5-15 3L-24 1.9Z" fill={paint('body')} stroke="#6899de" stroke-width=".55"/>
+    {[-1,1].map(side=><g transform={'scale(1 '+side+')'}>
+      <path d="M-17 2.2Q-8 2-4 4L2 4.4L-2 6.5Q-6 7-10 4Z" fill="#ff1c38"/>
+      <path d="M-10 3.4L-3 3.7L1 5L-4 5.5Z" fill="#ffb718"/>
+      <path d="M2.5 4.1L7 3.5L5.7 6.1L1.5 6.7Z" fill="#03091c"/>
+      <path d="M5.5 3L6.8 7.1" stroke="#4874b7" stroke-width=".8"/>
+      <rect x="6" y="6.1" width="2" height="2.7" rx=".7" fill="#ff4a35" stroke="#081a32" stroke-width=".35"/>
+    </g>)}
+    <path d="M-23.5 0L-4-2.2L1 0L-4 2.2Z" fill={paint('red')}/>
+    <path d="M-16 0L-5-.9V.9Z" fill="#ffcb26"/>
+    <path d="M7-2.55L16-1.75L28-.9Q29.5 0 28 .9L16 1.75L7 2.55Z" fill={paint('gold')}/>
+    <path d="M6-2.6L18 0L6 2.6Z" fill={paint('red')}/>
+    <path d="M11-.4L27 0" stroke="#fff7c9" stroke-width=".55"/>
+
+    <!-- Cockpit, halo and visor. -->
+    <ellipse cx="2.5" rx="6.3" ry="3.7" fill="#030817" stroke="#7eabeb" stroke-width=".6"/>
+    <circle cx="2" r="2.68" fill={'url(#'+prefix+'helmet)'}/>
+    <path d="M3.1-1.95Q4.5 0 3.1 1.95" stroke="#0c234a" stroke-width="1.05" fill="none"/>
+    <path d="M.5-3.3Q7-4.4 7.7 0Q7 4.4 .5 3.3 M7.7 0H5.4" fill="none" stroke="#97b9df" stroke-width=".95"/>
+    <rect x="-29.3" y="-1.95" width="1.85" height="3.9" rx=".45" fill="#8f0619"/>
+    <rect class="brake-light" x="-29.3" y="-1.95" width="1.85" height="3.9" rx=".45" fill="#ff5941" opacity=".25"/>
+  </g>
+</g>

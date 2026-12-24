@@ -37,7 +37,7 @@ export const projects: ProjectItem[] = [
     updatedAt: '2026-06-03',
     stack: ['Astro', 'Python', 'SQLite', 'PostgreSQL', 'FastMCP', 'FastAPI', 'QLoRA / TinyLlama'],
     problem:
-      'Due diligence on an investment manager starts with public filings, and my work has always sat close to it: screening hedge funds at SkyBridge, and now software for diligence teams at Dasseti. But an adviser’s registration (Form ADV Part 1), brochure (Part 2A) and 13F holdings live in three separate SEC datasets, slow to pull together by hand and not structured for AI agents. I wanted them joined into one profile.',
+      'I work with investment teams at Dasseti. My own research kept running into the same problem. An adviser’s registration (Form ADV Part 1), brochure (Part 2A) and 13F holdings live in three separate SEC datasets, slow to pull together by hand and not structured for AI agents. I wanted them joined into one profile.',
     architectureSummary:
       'A Python pipeline streams the SEC bulk files into SQLite, joins all three sources on the CRD number, and exposes the result through a seven-tool FastMCP server and a TinyLlama model fine-tuned with QLoRA on the brochures.',
     pipeline: ['SEC bulk files: ADV, 2A, 13F', 'Python ingest', 'SQLite, joined on CRD', 'FastMCP tools + TinyLlama', 'Search workspace'],
@@ -100,7 +100,7 @@ export const projects: ProjectItem[] = [
     updatedAt: '2026-05-04',
     stack: ['Astro', 'MDX', 'KaTeX'],
     problem:
-      'SkyBridge was my first close look at hedge funds and the wider world of alternative investments. The CAIA curriculum is the formal map of that world, but the material is scattered across textbooks, PDFs and formula sheets, with no single place to read, search and revise by topic.',
+      'I use the CAIA curriculum to study alternative investments. I wanted all my notes together, but the material is scattered across textbooks, PDFs and formula sheets, with no single place to read, search and revise by topic.',
     architectureSummary:
       'Topic notes are written in MDX and grouped by CAIA level, with a master formula sheet and a searchable A-Z glossary alongside.',
     pipeline: ['MDX topic notes', 'Level I + II study paths', 'Formula sheet', 'A-Z glossary'],

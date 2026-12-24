@@ -1,0 +1,20 @@
+---
+import CircuitReturn from '@/components/CircuitReturn.astro';
+import UnifiedStoryStage from '@/components/islands/UnifiedStoryStage.astro';
+import StoryNavigation from '@/components/StoryNavigation.astro';
+import '@/styles/home-hub.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>How I spend my time | C M Nafi</title>
+  <StoryNavigation />
+</head>
+<body>
+  <header class="site-header"><a href="/" class="brand-name">← C M Nafi</a>
+    <nav class="nav-row"><a href="/story/">My Story</a><a href="/field-notes/">Field Notes</a><a href="/garage/">Garage</a><a href="/play/">Play</a><a href="/connect/">Connect</a></nav>
+  </header>
+  <main><CircuitReturn /><UnifiedStoryStage /><a class="btn-launch" href="/journey/#home-notebook">Continue to the notebook →</a></main>
+</body>
+</html>

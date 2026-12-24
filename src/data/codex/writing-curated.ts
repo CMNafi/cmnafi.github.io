@@ -4,10 +4,10 @@ export const flagshipSlugs = ['uber-the-32-billion-hole','the-open-syllabus','ad
 export const compendiumSlugs = ['100-greatest-vc-funds','greatest-pe-funds','greatest-vc-bets'];
 const cricket: Record<string, NonNullable<WritingItem['cricketStats']>> = {
   'four-wickets-and-a-chase-blazehawks-vs-go-leopards': {matchup:'Blazehawks vs Go Leopards',venue:'Waverly',highlightStat:'4 wickets & 44 off 24',outcome:'Won by 6 wickets'},
-  'five-runs-tb-bengals-vs-mustangs': {matchup:'TB Bengal Tigers vs Mustangs',highlightStat:'Last-over defense',outcome:'Won by 5 runs'},
+  'five-runs-tb-bengals-vs-mustangs': {matchup:'TB Bengal Tigers vs Mustangs',highlightStat:'68 off 34 and a run-out',outcome:'Won by 5 runs'},
   'one-of-those-days-swat-vs-tampa-telugu-titans': {matchup:'SWAT vs Tampa Telugu Titans',highlightStat:'54 runs & 5 wickets',outcome:'Won by 8 wickets (D/L)'},
   '78-off-47-bengals-vs-tpcc': {matchup:'Bengals vs TPCC',venue:'Evans Park',highlightStat:'78 off 47',outcome:'Won by 8 wickets'},
-  'seven-to-defend-swat-vs-royal-phoenix': {matchup:'SWAT vs Royal Phoenix',highlightStat:'29 off 24 · Defended 7',outcome:'Won by 3 runs'},
+  'seven-to-defend-swat-vs-hurricanes': {matchup:'SWAT vs Hurricanes',highlightStat:'29 off 24 · Defended 7',outcome:'Won by 3 runs'},
 };
 const authors: Record<string,string> = {
   'going-infinite':'Michael Lewis','liars-poker':'Michael Lewis','elon-musk':'Walter Isaacson',

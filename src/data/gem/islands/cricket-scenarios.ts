@@ -10,7 +10,7 @@ export interface CricketScenario {
   id: string;
   name: string;
   date: string;
-  matchPhase: 'Death Over (Overs 19-20)' | 'Middle Squeeze (Overs 7-15)' | 'Powerplay Bowling (Overs 1-6)';
+  matchPhase: 'Closing overs' | 'Middle Squeeze (Overs 7-15)' | 'Powerplay Bowling (Overs 1-6)';
   venue: string;
   context: string;
   headlineStat: string;
@@ -23,17 +23,17 @@ export interface CricketScenario {
 
 export const cricketScenarios: CricketScenario[] = [
   {
-    id: 'royal-phoenix',
-    name: 'SWAT vs Royal Phoenix',
+    id: 'hurricanes',
+    name: 'SWAT vs Hurricanes',
     date: '2024-10-01',
-    matchPhase: 'Death Over (Overs 19-20)',
-    venue: 'Tampa Regional Field',
-    context: 'Defending 7 runs in the 20th over. Batter is right-handed looking to clear the mid-wicket boundary.',
+    matchPhase: 'Closing overs',
+    venue: 'Evans Park 2',
+    context: 'Hurricanes need seven in the 16th and final over. Where would you put the field?',
     headlineStat: 'Defended 7 runs in final over · 29 (24) with bat',
-    outcome: 'Won by 3 runs (Target 132 defended)',
+    outcome: 'Won by 3 runs · SWAT 95/6, Hurricanes 92/5',
     maxFieldersOutsideCircle: 5,
-    essaySlug: 'seven-to-defend-swat-vs-royal-phoenix',
-    tacticalNote: 'Protected the arc between deep mid-wicket and long-on. Packed the off-side ring with cover, point, and short third to cut singles.',
+    essaySlug: 'seven-to-defend-swat-vs-hurricanes',
+    tacticalNote: 'Try protecting the arc between deep mid-wicket and long-on. Pack the off-side ring with cover, point, and short third to cut singles.',
     nafiSetup: [
       { id: 1, label: 'Deep Mid-Wicket', x: 285, y: 260, role: 'Boundary protection on leg side slog' },
       { id: 2, label: 'Long-On', x: 245, y: 345, role: 'Straight boundary boundary rider' },
@@ -49,15 +49,15 @@ export const cricketScenarios: CricketScenario[] = [
   {
     id: 'bengal-tigers',
     name: 'TB Bengal Tigers vs Mustangs',
-    date: '2026-03-24',
-    matchPhase: 'Death Over (Overs 19-20)',
+    date: '2026-03-21',
+    matchPhase: 'Closing overs',
     venue: 'Tampa Cricket Grounds',
-    context: 'Defending 5 runs in the final over. Batter has high strike rate down the ground.',
-    headlineStat: 'Defended 5 runs in final over',
-    outcome: 'Won by 5 runs (Consecutive dot balls under yorker execution)',
+    context: 'TB Bengal Tigers made 128/7 in 16 overs. Try setting a field for the closing overs.',
+    headlineStat: '68 off 34 and a run-out',
+    outcome: 'Won by 5 runs',
     maxFieldersOutsideCircle: 5,
-    essaySlug: 'five-runs-tb-bengal-tigers-vs-mustangs',
-    tacticalNote: 'Wide yorker field: Bowler bowled full outside off-stump with deep cover and long-off back. Short fine leg placed for the ramp.',
+    essaySlug: 'five-runs-tb-bengals-vs-mustangs',
+    tacticalNote: 'Try bowling full outside off-stump with deep cover and long-off back. Keep short fine leg in for the ramp.',
     nafiSetup: [
       { id: 1, label: 'Deep Cover', x: 80, y: 230, role: 'Boundary boundary cover' },
       { id: 2, label: 'Long-Off', x: 140, y: 350, role: 'Boundary straight fence' },
@@ -75,10 +75,10 @@ export const cricketScenarios: CricketScenario[] = [
     name: 'Blazehawks vs Go Leopards',
     date: '2026-03-28',
     matchPhase: 'Powerplay Bowling (Overs 1-6)',
-    venue: 'Waverly Park, Tampa',
+    venue: 'Waverly Cricket Field, Tampa',
     context: 'Powerplay overs: Maximum 2 fielders allowed outside the 30-yard circle. Attacking with seam movement.',
     headlineStat: '4 Wickets & 44 (24) in the chase',
-    outcome: 'Won by 4 wickets (Clean chase in 16.4 overs)',
+    outcome: 'Won by 6 wickets in 16.3 overs',
     maxFieldersOutsideCircle: 2,
     essaySlug: 'four-wickets-and-a-chase-blazehawks-vs-go-leopards',
     tacticalNote: 'Aggressive Powerplay configuration: Two slips and a gully in place to capture outswing edges. Only deep fine leg and deep square leg on the rope.',

@@ -5,6 +5,8 @@
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CircuitReturn from '@/components/CircuitReturn.astro';
+import ChapterLink from '@/components/ChapterLink.astro';
 
 const notes = (await getCollection('field-notes'))
   .filter((n) => !n.data.draft && n.data.category.trim() !== 'Brewing')
@@ -44,6 +46,7 @@ const collectionLd = {
   </Fragment>
 
   <div class="s-page" data-fn>
+    <CircuitReturn />
     <header>
       <p class="s-eyebrow">Field Notes · {notes.length} published</p>
       <h1 class="s-title">Every big number has a <em>story behind it.</em></h1>
@@ -52,6 +55,7 @@ const collectionLd = {
         Weekend cricket gave me close finishes worth remembering. All of it is here, newest first.
       </p>
     </header>
+    <ChapterLink order={6} label="What SkyBridge Associates taught me about leadership" />
 
     <div class="fn-controls">
       <div class="s-chips" role="group" aria-label="Filter notes">

@@ -1,0 +1,112 @@
+---
+import CircuitMap from '@/components/CircuitMap.astro';
+import {stops,number} from '@/data/circuit';
+import '@/styles/circuit.css';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>The Circuit | C M Nafi</title>
+  <meta name="description" content="Follow a lap through C M Nafi’s story, field notes, projects, cricket and films."/>
+  <meta name="theme-color" content="#070f22"/>
+  <link rel="canonical" href="https://www.cmnafi.com/explore/"/>
+  <script is:inline>
+    function followStoryLink(){
+      const hash=location.hash;
+    if(/^#(unified-story|story-act-[1-4]|professional)$/.test(hash))location.replace('/atlas/'+location.search+hash);
+    else if(/^#(scene-[a-z]+|intro|explore|home-notebook|garage|beta-lab|connect)$/.test(hash))location.replace('/journey/'+location.search+hash);
+    }
+    followStoryLink();
+    window.addEventListener('hashchange',followStoryLink);
+  </script>
+</head>
+<body>
+  <div class="texture" aria-hidden="true">
+    <svg viewBox="0 0 1400 850" preserveAspectRatio="xMidYMid slice">
+      {Array.from({length:42},(_,i)=><path transform={'translate('+i*5+' '+i*8+')'} d="M-240 212 C12 131 108 212 291 106 S566 -292 1299 -380 M497 975 C625 585 986 815 1095 494 S1387 250 1663 205" />)}
+    </svg>
+  </div>
+  <header>
+    <a class="brand" href="/" aria-label="C M Nafi, back to home">
+      <svg viewBox="0 0 49 26" width="43" height="24" aria-hidden="true">
+        <path d="M0 25 15 1H26L11 25Z" fill="#f42c49"/><path d="M15 25 30 1H38L23 25Z" fill="#ffcb21"/><path d="M27 25 42 1H49L34 25Z" fill="#3186ff"/>
+      </svg>
+      CM NAFI
+    </a>
+    <nav aria-label="Circuit controls">
+      <div class="modes" role="group" aria-label="Driving mode">
+        <button data-mode="story" aria-pressed="true">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4q4-1 7 1 3-2 7-1v12q-4-1-7 1-3-2-7-1zM10 5v12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+          Story
+        </button>
+        <button data-mode="race" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M2 3h2v15H2zM5 3h4v4H5zm8 0h4v4h-4zM9 7h4v4H9zm-4 4h4v4H5zm8 0h4v4h-4z"/></svg>
+          Race
+        </button>
+      </div>
+      <button class="index" aria-label="All pages" type="button" aria-controls="directory" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+          <path d="M0 0h6v6H0zM10 0h6v6h-6zM0 10h6v6H0zM10 10h6v6h-6z"/>
+        </svg>
+        All pages
+      </button>
+    </nav>
+  </header>
+  <main>
+    <h1>The circuit<span>.</span></h1>
+    <div class="compact-speed" hidden><span class="brake-hint">Brake</span><strong data-speed>0</strong> km/h</div>
+    <div class="map">
+      <CircuitMap />
+      <CircuitMap mobile />
+    </div>
+    <section class="selector" aria-label="Selected turn">
+      <div class="details" aria-live="polite" aria-atomic="true">
+        {stops.map((stop,i)=><article hidden={i!==0}>
+          <div class="number">{number(i)}</div>
+          <div>
+            <a class="target" href={stop.path}>{stop.name} <span>↗</span></a>
+            <p>{stop.description}</p>
+          </div>
+        </article>)}
+      </div>
+      <div class="steps">
+        <button class="lap" type="button" aria-pressed="false" aria-label="Play story">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8L3 15Z"/></svg>
+          <span>Play story</span>
+        </button>
+        <button aria-label="Previous turn" data-step="-1">←</button>
+        <button aria-label="Next turn" data-step="1">→</button>
+      </div>
+      <div class="progress" aria-hidden="true">{stops.map(()=><i/>)}</div>
+    </section>
+    <section class="cockpit" hidden aria-label="Race controls">
+      <div class="timing">
+        <div><small>Lap <span data-lap-count>01</span></small><strong data-clock>0:00.000</strong></div>
+        <div><small>Best lap</small><strong data-best>–:––.–––</strong></div>
+      </div>
+      <div class="drive-controls">
+        <button data-auto aria-pressed="false" title="Let the car drive itself">Auto</button>
+        <button data-input="brake" aria-label="Brake" aria-keyshortcuts="ArrowDown s"><span>↓</span> Brake</button>
+        <button data-input="gas" aria-label="Accelerate" aria-keyshortcuts="ArrowUp w"><span>↑</span> Gas</button>
+        <button data-reset aria-label="Restart race" title="Restart race" aria-keyshortcuts="r">↺</button>
+      </div>
+      <p class="instructions" role="status">Hold Gas to drive. Brake when the line turns red.</p>
+      <div class="lap-meter" aria-hidden="true"><i></i></div>
+    </section>
+  </main>
+  <dialog id="directory" aria-label="All pages">
+    <div class="drawer-head"><h2>All pages</h2><button aria-label="Close directory" autofocus>×</button></div>
+    <div class="list">
+      {stops.map((stop,i)=><div>
+        <a href={stop.path} data-link={i}><b>{number(i)}</b>{stop.name}</a>
+        {stop.more.map(([name,path])=><a href={path}>{name}</a>)}
+      </div>)}
+    </div>
+    <a class="sitemap" href="/sitemap/">Full sitemap ↗</a>
+  </dialog>
+  <div class="wipe" aria-hidden="true"></div>
+  <script>import '../lib/circuit';</script>
+</body>
+</html>

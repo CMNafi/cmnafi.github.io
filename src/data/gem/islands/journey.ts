@@ -31,7 +31,7 @@ export const journeyStops: JourneyStop[] = [
     institutionRole: 'Dinajpur & Rangpur Cadet College · Reading & Military School',
     whatIBuiltOrLearned: 'Left home at twelve for military school at Rangpur Cadet College (66 km away), where reading was the antidote to boredom. Formed early instincts for probability on dusty pitches with tape-wrapped tennis balls.',
     relatedArtifacts: [
-      { title: 'SWAT vs Royal Phoenix: Seven to Defend', href: '/gem/field-notes/', type: 'essay' },
+      { title: 'SWAT vs Hurricanes: Seven to Defend', href: '/gem/field-notes/', type: 'essay' },
       { title: 'Captains View Cricket Engine', href: '/gem/garage/', type: 'project' }
     ],
     svgX: 597,
@@ -60,7 +60,7 @@ export const journeyStops: JourneyStop[] = [
   {
     id: 'iowa',
     order: 3,
-    city: 'Decorah / Des Moines',
+    city: 'Decorah',
     country: 'Iowa, United States',
     coordinates: {
       lat: 43.3017,
@@ -68,8 +68,8 @@ export const journeyStops: JourneyStop[] = [
       display: '43.3017° N, 91.7896° W'
     },
     years: '2018 – 2022',
-    institutionRole: 'Luther College · Data Science & Financial Apprenticeships',
-    whatIBuiltOrLearned: 'Studied Data Science in Decorah, Iowa (~8,000 people). Hands-on work at Mayo Clinic ("messy data is the job"), hedge fund due diligence at SkyBridge ("narrative is translation"), and institutional risk at BlackRock ("a trillion dollars is a storytelling problem").',
+    institutionRole: 'Luther College · Data Science & early work',
+    whatIBuiltOrLearned: 'Studied Data Science in Decorah, Iowa (~8,000 people). Hands-on work at Mayo Clinic ("messy data is the job"), peer learning among industry leaders at SkyBridge Associates, and institutional risk at BlackRock ("a trillion dollars is a storytelling problem").',
     relatedArtifacts: [
       { title: 'I Applied to Blackstone. I Interviewed at BlackRock.', href: '/gem/field-notes/', type: 'essay' },
       { title: 'CAIA Knowledge Hub', href: '/gem/garage/', type: 'project' }
@@ -87,7 +87,7 @@ export const journeyStops: JourneyStop[] = [
       lng: -82.4572,
       display: '27.9506° N, 82.4572° W'
     },
-    years: '2022 – Present',
+    years: '2023 – Present',
     institutionRole: 'Solutions Engineer at Dasseti · Private Markets Diligence & League Cricket',
     whatIBuiltOrLearned: 'Working between investment teams and due diligence software at Dasseti. Building tools with AI to parse SEC filings, writing long-form capital analysis, and bowling death overs in weekend league cricket at Waverly and Evans Park.',
     relatedArtifacts: [

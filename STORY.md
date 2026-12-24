@@ -45,9 +45,9 @@ Source of truth: `src/content/journey/*.mdx`, rendered on `/story`.
 | 02 | Rangpur, Bangladesh | Age 12 | Leaving home at twelve | Rangpur Cadet College, 66 km from home |
 | 03 | Changshu, China | 2016, age 16 | A country, and a language, I didn't know | UWC, classmates from 100+ countries |
 | 04 | Decorah, Iowa | Aug 2018 to May 2022 | Eight thousand people and a long winter | Luther College, B.A. Data Science; Blackstone/BlackRock mix-up |
-| 05 | Rochester, Minnesota | 2021 to 2022 | My first real data work | Mayo Clinic. Cleaning the data is most of the work |
-| 06 | New York | 2021 to 2022 | A first look at how investors choose | SkyBridge. A memo is an argument, not a list |
-| 07 | Wilmington, Delaware | 2022 to 2023 | The firm I had mixed up | BlackRock, Data & AI. Dependable beats exciting |
+| 05 | Rochester, Minnesota | 2021 | My first real data work | Mayo Clinic. MRI research and kidney volume prediction |
+| 06 | Remote | 2021 to 2022 | Who do you call when everyone calls you? | SkyBridge Associates. The human connection behind leadership |
+| 07 | United States | 2022 to 2023 | The firm I had mixed up | BlackRock, Data & AI. Dependable beats exciting |
 | 08 | Remote | 2023 to now | The job in the middle | Dasseti, solutions engineer |
 | 09 | Land O' Lakes, Florida | Now | Numbers, tools, and matches | Field Notes, Garage, cricket |
 
@@ -122,13 +122,17 @@ Use only these. If a claim isn't here or in his own writing, don't publish it.
 - **Luther College, Decorah, Iowa:** town of ~8,000. B.A. Data Science,
   Computer Science minor, 2022. (GPA is not published on the site.) Junior year: applied to "Blackstone," the
   interview invitation said BlackRock (see Field Note
-  `blackstone-vs-blackrock`).
-- **Mayo Clinic, Rochester, MN:** AI Intern, 2021 to 2022. Clinical data
+  `blackstone-vs-blackrock`). That interview led to the job.
+- **Mayo Clinic, Rochester, MN:** AI Intern, 2021. Radiology Informatics Lab, MRI research and kidney volume prediction. Clinical data
   pipelines and reporting for research teams; turned clinicians' ambiguous
   questions into measurable outputs.
-- **SkyBridge:** Data Scientist, 2021 to 2022. Manager selection: screens
-  across 200+ hedge fund profiles, exposure dashboards, investment memos.
-- **BlackRock, Wilmington, DE:** Analyst, Data & AI, 2022 to 2023. Risk
+- **SkyBridge Associates, remote.** Data Scientist, 2021 to 2022. The firm
+  connects industry leaders in small, confidential peer groups that meet
+  regularly. During his summer 2021 internship his mentor and the CEO
+  recommended *Good to Great*. See his Field Note and
+  [the firm's network design](https://skybridge.associates/what-we-do/).
+  Keep investment research separate from this role.
+- **BlackRock:** Analyst, Data & AI, 2022 to 2023. Risk
   reporting, fund performance metrics, capital-flow dashboards, Aladdin.
   His line: "a trillion dollars is a spreadsheet problem, a risk problem, and a
   storytelling problem all at once."
@@ -141,13 +145,11 @@ Use only these. If a claim isn't here or in his own writing, don't publish it.
 - **Also:** follows Formula 1 closely; reads about a book a month, mostly
   non-fiction; runs CAIA Corner, a study hub for alternative investments.
 
-## 6. Open questions (confirm with Nafi)
+## 6. Confirmed corrections
 
-- SkyBridge: the site said both **Boston** and **New York**, and both
-  "SkyBridge Associates" and a fund-of-funds description (SkyBridge Capital).
-  The current copy avoids naming the city on the homepage.
-- BlackRock: the site said both **Wilmington** and **NYC**. Current copy uses
-  Wilmington.
-- Field Note `blackstone-vs-blackrock` says "I got the job" in the intro and
-  "I did not get the job" in Part I. The story copy avoids stating the outcome
-  of that first interview.
+Nafi confirmed that SkyBridge Associates was remote, Mayo Clinic was in 2021
+and the interview he mistook for Blackstone led to his job at BlackRock.
+Omit the BlackRock city. Use Hurricanes for the October 1, 2024 match, as
+listed on the [league scorecard](https://www.tampayouthcricketleague.com/view-scorecard?m=NDQ1OA%3D%3D).
+The Good to Great note uses the repository date of the personal revision
+(April 17, 2026). The book recommendation itself was in summer 2021.

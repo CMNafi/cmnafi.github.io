@@ -8,7 +8,7 @@ import {scenarios} from '../../../data/codex/islands/cricket-scenarios';
  <label>Selected fielder<select data-selected>{Array.from({length:9},(_,i)=><option value={i}>Fielder {i+1}</option>)}</select></label>
  <div class="moves"><button data-move="0,-8" aria-label="Move selected fielder up">↑</button><button data-move="-8,0" aria-label="Move selected fielder left">←</button><button data-move="8,0" aria-label="Move selected fielder right">→</button><button data-move="0,8" aria-label="Move selected fielder down">↓</button><button data-reset>Suggested formation</button></div>
  <p class="note">Drag the numbered dots, focus one and use arrow keys, or use the movement buttons. Suggested formations are tactical examples: the match reports do not document actual fielder coordinates. Assumed limited-overs rules: maximum five outside the circle at the death, two during powerplay. Check your league regulations. Coverage indices measure geometric coverage, not save probabilities.</p>
- <nav><a data-essay href="/field-notes/seven-to-defend-swat-vs-royal-phoenix/">Read match report</a><a href="/garage/captains-view/">Open Captains View</a></nav>
+ <nav><a data-essay href="/field-notes/seven-to-defend-swat-vs-hurricanes/">Read match report</a><a href="/garage/captains-view/">Open Captains View</a></nav>
  <script is:inline type="application/json" data-scenarios set:html={JSON.stringify(scenarios).replaceAll('<','\\u003c')}/>
 </section>
 <script>

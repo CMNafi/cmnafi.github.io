@@ -83,7 +83,7 @@ export const journeySegments: TimelineSegment[] = [
         location: "Land O' Lakes, Florida (Remote)",
         period: '2023 to Present',
         description:
-          'Solutions Engineer translating between investment teams and their due-diligence software. Previously worked at BlackRock (Wilmington, DE), SkyBridge (New York, NY), and Mayo Clinic (Rochester, MN).',
+          'Solutions Engineer translating between investment teams and their due-diligence software. Previously worked at BlackRock, SkyBridge Associates (remote), and Mayo Clinic (Rochester, MN).',
         highlights: ['Dasseti', 'Due Diligence Software', 'Solutions Engineering'],
         href: '/story',
         tags: ['Fintech', 'Due Diligence', 'Solutions Engineering']

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import CircuitReturn from '@/components/CircuitReturn.astro';
 import { getCollection } from 'astro:content';
 
 const notes = (await getCollection('field-notes'))
@@ -28,6 +29,7 @@ const formatDate = (d: Date) =>
   description="Complete index of all pages, field notes, garage tools, and story chapters on cmnafi.com."
 >
   <div class="sitemap-page">
+    <CircuitReturn />
     <nav class="breadcrumb-trail" aria-label="Breadcrumbs">
       <ol class="breadcrumb-list">
         <li><a href="/">Home</a></li>
@@ -48,6 +50,30 @@ const formatDate = (d: Date) =>
       <section class="sitemap-block" aria-labelledby="core-pages-title">
         <h2 id="core-pages-title">Core Pages</h2>
         <ul class="sitemap-list">
+          <li>
+            <a href="/">Home</a>
+            <span class="meta-desc">An introduction on the cricket ground.</span>
+          </li>
+          <li>
+            <a href="/explore/">The circuit</a>
+            <span class="meta-desc">Drive a lap or follow the story from turn to turn.</span>
+          </li>
+          <li>
+            <a href="/story/">Story</a>
+            <span class="meta-desc">Nine chapters from Dinajpur to Florida.</span>
+          </li>
+          <li>
+            <a href="/journey/">Animated story</a>
+            <span class="meta-desc">Five scenes about what I read, who I learn from, and how I work and play.</span>
+          </li>
+          <li>
+            <a href="/atlas/">How I spend my time</a>
+            <span class="meta-desc">The connections between my reading, work and side projects.</span>
+          </li>
+          <li>
+            <a href="/films/">Short films</a>
+            <span class="meta-desc">Two cricket stories about growing up in Bangladesh and playing in Florida.</span>
+          </li>
           <li><a href="/play">Play</a><span class="meta-desc">FPL, Formula 1, cricket, predictions, and the rivalry board.</span></li>
           <li><a href="/play/fpl">My FPL Season</a></li>
           <li><a href="/play/f1">Race Center</a></li>
@@ -63,21 +89,10 @@ const formatDate = (d: Date) =>
             <span class="meta-desc">The whole site as one animated map of connected nodes.</span>
           </li>
           <li>
-            <a href="/">Home</a>
-            <span class="meta-desc">A short introduction, recent writing, and tools you can try.</span>
-          </li>
-          <li>
-            <a href="/#start-here">Start Here</a>
-            <span class="meta-desc">Curated entry path for first-time visitors.</span>
-          </li>
-          <li>
-            <a href="/story">Story</a>
-            <span class="meta-desc">Nine chapters: Dinajpur, Rangpur, China, Iowa, and solutions engineering.</span>
-          </li>
-          <li>
             <a href="/field-notes">Field Notes</a>
             <span class="meta-desc">All {notes.length} essays on capital, data, cricket, and books.</span>
           </li>
+          <li><a href="/field-notes/atlas/">Field Notes idea map</a></li>
           <li>
             <a href="/garage">Garage</a>
             <span class="meta-desc">Interactive tools, data finders, and side experiments.</span>
@@ -172,7 +187,7 @@ const formatDate = (d: Date) =>
               {cricketNotes.map((n) => (
                 <li>
                   <a href={`/field-notes/${n.slug}`}>{n.data.title}</a>
-                  <span class="meta-desc">{formatDate(n.data.publishedAt)}</span>
+                  <span class="meta-desc">{n.data.matchDate ? 'Match played' : 'Published'} {formatDate(n.data.matchDate ?? n.data.publishedAt)}</span>
                 </li>
               ))}
             </ul>

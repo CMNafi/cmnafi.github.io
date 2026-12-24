@@ -114,22 +114,22 @@ export const cricketScenarios: CricketScenario[] = [
   {
     id: 'seven-to-defend',
     title: 'Seven to defend',
-    matchup: 'SWAT vs Royal Phoenix',
+    matchup: 'SWAT vs Hurricanes',
     date: '2024-10-01',
     format: '16 overs a side',
     phase: 'after-powerplay',
     phaseLabel: 'Final over',
     situation:
-      'Royal Phoenix are 89/4 chasing 96. Seven needed from the last six balls, and Nafi has the ball.',
+      'Hurricanes are 89/4 chasing 96. Seven needed from the last six balls, and Nafi has the ball.',
     question: 'Protect the boundary, or keep catchers in play?',
     facts: [
       'SWAT made 95/6 in 16 overs; Nafi scored 29 off 24.',
       'Amit Saha was still in on 44 and looked the batter most likely to take the game away.',
-      'Wides in the middle of the over left Royal Phoenix needing 4 from 2.',
+      'Wides in the middle of the over left Hurricanes needing 4 from 2.',
       'Amit Saha tried to force it and Sourabh Chandran took the catch; the last ball, full and straight, was a dot.'
     ],
     result: 'SWAT won by 3 runs',
-    essaySlug: 'seven-to-defend-swat-vs-royal-phoenix',
+    essaySlug: 'seven-to-defend-swat-vs-hurricanes',
     startField: middleOversField,
     suggestedField: [
       P['Long-off'],

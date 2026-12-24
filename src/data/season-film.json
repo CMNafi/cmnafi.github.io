@@ -1,0 +1,223 @@
+{
+  "title": "The next innings · 2026",
+  "duration": 68,
+  "chapters": [
+    {
+      "at": 0,
+      "label": "Nine",
+      "action": "Open the season scorebook",
+      "url": "/play/cricket/#season-2026"
+    },
+    {
+      "at": 8,
+      "label": "Rangpur",
+      "action": "Read about leaving home at twelve",
+      "url": "/story/#rangpur-discipline"
+    },
+    {
+      "at": 16,
+      "label": "March",
+      "action": "Read about the five-run win",
+      "url": "/field-notes/five-runs-tb-bengals-vs-mustangs/"
+    },
+    {
+      "at": 20,
+      "label": "Waverly",
+      "action": "Read about four wickets and a chase",
+      "url": "/field-notes/four-wickets-and-a-chase-blazehawks-vs-go-leopards/"
+    },
+    {
+      "at": 28,
+      "label": "Hundreds",
+      "action": "Explore my match reports",
+      "url": "/field-notes/category/cricket/"
+    },
+    {
+      "at": 40,
+      "label": "Finals",
+      "action": "Follow my story off the clock",
+      "url": "/story/#new-york-now"
+    }
+  ],
+  "shots": [
+    {
+      "at": 0,
+      "shot": "opening",
+      "date": "15 NOV 2026",
+      "event": "FCC SUMMER T20  /  FINAL",
+      "value": "9",
+      "unit": "runs",
+      "lines": [
+        "I made two hundreds in 2026.",
+        "Let me start with nine."
+      ]
+    },
+    {
+      "at": 4,
+      "shot": "bench",
+      "lines": [
+        "Nine in the final.",
+        "What do you do with that?"
+      ]
+    },
+    {
+      "at": 8,
+      "shot": "academy",
+      "lines": [
+        "At twelve I left Dinajpur",
+        "for Rangpur Cadet College."
+      ]
+    },
+    {
+      "at": 12,
+      "shot": "kit",
+      "lines": [
+        "At first, the school set my routine.",
+        "Eventually, it became mine."
+      ]
+    },
+    {
+      "at": 16,
+      "shot": "drive",
+      "date": "21 MAR 2026",
+      "event": "TAMPA CRICKET LEAGUE",
+      "value": "68",
+      "unit": "off 34 balls",
+      "lines": [
+        "I hit 68 against the Mustangs.",
+        "Birat took three. We won by five."
+      ]
+    },
+    {
+      "at": 20,
+      "shot": "bowl",
+      "date": "28 MAR 2026",
+      "event": "FT20  /  GO LEOPARDS",
+      "value": "4/33",
+      "unit": "in four overs",
+      "lines": [
+        "At Waverly I took four wickets.",
+        "Vignan kept it tight at his end."
+      ]
+    },
+    {
+      "at": 24,
+      "shot": "pair",
+      "date": "28 MAR 2026",
+      "event": "BLAZEHAWKS  /  THE CHASE",
+      "value": "44",
+      "unit": "off 24 balls",
+      "lines": [
+        "Then we opened together.",
+        "We put on 69 in six overs."
+      ]
+    },
+    {
+      "at": 28,
+      "shot": "first",
+      "date": "21 JUN 2026",
+      "event": "FRIENDSHIP T20",
+      "value": "114*",
+      "unit": "not out · 53 balls",
+      "lines": [
+        "My best in 2025 was 86.",
+        "In June I went past a hundred."
+      ]
+    },
+    {
+      "at": 32,
+      "shot": "spell",
+      "date": "12 JUL 2026",
+      "event": "FCC SUMMER T20",
+      "value": "3/18",
+      "unit": "three wickets",
+      "lines": [
+        "In July I had the ball again.",
+        "Three wickets for eighteen."
+      ]
+    },
+    {
+      "at": 36,
+      "shot": "second",
+      "date": "23 AUG 2026",
+      "event": "TITAN CUP XIII",
+      "value": "113",
+      "unit": "off 42 balls",
+      "lines": [
+        "One run less than in June.",
+        "Eleven fewer balls."
+      ]
+    },
+    {
+      "at": 40,
+      "shot": "quarter",
+      "date": "18 OCT 2026",
+      "event": "FCC T20  /  QUARTERFINAL",
+      "value": "75",
+      "unit": "off 47 balls",
+      "lines": [
+        "I made 75 in the quarterfinal.",
+        "Player of the Match."
+      ]
+    },
+    {
+      "at": 44,
+      "shot": "semi",
+      "date": "25 OCT 2026",
+      "event": "FCC T20  /  SEMIFINAL",
+      "value": "61*",
+      "unit": "not out · 47 balls",
+      "lines": [
+        "Seven days later, another 47 balls.",
+        "This time I finished unbeaten."
+      ]
+    },
+    {
+      "at": 48,
+      "shot": "return",
+      "date": "15 NOV 2026",
+      "event": "FCC SUMMER T20  /  FINAL",
+      "value": "9",
+      "unit": "runs",
+      "lines": [
+        "And there’s that nine."
+      ]
+    },
+    {
+      "at": 51,
+      "shot": "again",
+      "lines": [
+        "Five weeks later, I packed my kit",
+        "and took guard again."
+      ]
+    },
+    {
+      "at": 55,
+      "shot": "eagles",
+      "date": "20 DEC 2026",
+      "event": "FCC T30  /  AMERICAN EAGLES",
+      "value": "91",
+      "unit": "off 57 balls",
+      "lines": [
+        "Ten fours and four sixes.",
+        "We won by 57 runs."
+      ]
+    },
+    {
+      "at": 60,
+      "shot": "totals",
+      "lines": [
+        "108 matches across all formats.",
+        "2,236 runs. 58 wickets."
+      ]
+    },
+    {
+      "at": 64,
+      "shot": "end",
+      "lines": [
+        "What comes after nine?",
+        "The next innings."
+      ]
+    }
+  ]
+}

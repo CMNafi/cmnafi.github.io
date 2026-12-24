@@ -12,6 +12,7 @@ export default defineConfig({
   },
   redirects: {
     '/blog': '/field-notes',
+    '/field-notes/seven-to-defend-swat-vs-royal-phoenix': '/field-notes/seven-to-defend-swat-vs-hurricanes/',
     '/projects': '/garage',
     '/projects/field-notes': '/field-notes'
   }

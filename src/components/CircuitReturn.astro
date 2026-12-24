@@ -1,0 +1,20 @@
+<a class="circuit-return" href="/explore/" data-astro-reload aria-label="Back to the circuit">
+  <span aria-hidden="true">←</span> Circuit
+</a>
+<style>
+  a.circuit-return {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 44px;
+    padding-inline: .25rem;
+    color: inherit;
+    font: 500 .8rem/1.4 system-ui, sans-serif;
+    letter-spacing: .035em;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+  .circuit-return span { font-size: 1.1rem; }
+  .circuit-return:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .circuit-return:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+</style>

@@ -1,6 +1,8 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content';
 import EssayLineageFooter from '@/components/catalog/EssayLineageFooter.astro';
+import MatchReports from '@/components/MatchReports.astro';
+import StoryReturn from '@/components/StoryReturn.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { siteConfig } from '@/config/site';
 
@@ -40,7 +42,11 @@ const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
 const ogImage = note.data.coverImage || '/og-default.svg';
 const publishedIso = note.data.publishedAt.toISOString();
 const modifiedIso = (note.data.updatedAt || note.data.publishedAt).toISOString();
-const displayDate = note.data.publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const displayDate = note.data.publishedAt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+const category = note.data.category.trim();
+const storyAngle = ['good-to-great', 'designing-your-life'].includes(note.slug)
+  ? 'language'
+  : category === 'Cricket' ? 'cricket' : category === 'Finance' ? 'capital' : 'books';
 
 const articleLd = {
   '@context': 'https://schema.org',
@@ -100,7 +106,7 @@ const breadcrumbLd = {
           <span aria-hidden="true">/</span>
           <span>{note.data.subCategory && note.data.subCategory !== 'General' ? note.data.subCategory : note.data.category}</span>
           <span aria-hidden="true">·</span>
-          <time datetime={publishedIso}>{displayDate}</time>
+          <time datetime={publishedIso}>Published {displayDate}</time>
           <span aria-hidden="true">·</span>
           <span>{note.data.readingTime}</span>
         </p>
@@ -122,6 +128,8 @@ const breadcrumbLd = {
       )}
 
       <EssayLineageFooter slug={note.slug} />
+      {category === 'Cricket' && <MatchReports current={note.slug} />}
+      <StoryReturn angle={storyAngle} />
       <footer class="article-footer">
         <div class="adjacent-notes">
           {olderNote && (

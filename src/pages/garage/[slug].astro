@@ -1,11 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import StoryReturn from '@/components/StoryReturn.astro';
 import TelemetryGrid from '@/components/telemetry/TelemetryGrid.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
-  return projects.map(project => ({
+  // These projects have dedicated pages with their own interactive tools.
+  const customPages = new Set(['captains-view', 'style-fielding']);
+  return projects.filter(project => !customPages.has(project.slug)).map(project => ({
     params: { slug: project.slug },
     props: { project },
   }));
@@ -40,6 +43,7 @@ const { Content } = await project.render();
       <div class="prose">
         <Content />
       </div>
+      <StoryReturn angle={project.slug === 'worldview' ? 'language' : project.slug === 'play' ? 'cricket' : 'tools'} />
     </article>
   </div>
 </BaseLayout>

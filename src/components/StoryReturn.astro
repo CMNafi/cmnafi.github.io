@@ -1,0 +1,22 @@
+---
+import StoryArt from './StoryArt.astro';
+import {scenes} from '@/data/storyScenes';
+const {angle,chapter}=Astro.props;
+const scene=scenes.find(s=>chapter?s.chapters.includes(chapter):s.id===angle)!;
+---
+<a class="return" href={'/journey/#scene-'+scene.id} data-astro-reload>
+  <div class="motif" aria-hidden="true"><StoryArt i={scenes.indexOf(scene)} /></div><span>Explore my story / {scene.name}</span>
+  <strong>{scene.title} ↗</strong>
+</a>
+<style>
+.motif{width:76px;background:#10392f;border-radius:12px;flex:none;grid-row:1/3;grid-column:1}
+@media(prefers-reduced-motion:no-preference){
+.motif :global(path){stroke-dasharray:1200;transition:stroke-dashoffset .8s ease}
+a:hover .motif :global(path){stroke-dashoffset:2400}
+}
+
+a.return{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.55rem;margin:2rem auto;padding:1.2rem 1.4rem;max-width:760px;color:inherit;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:14px;text-decoration:none}
+.return span{font:12px monospace;text-transform:uppercase;letter-spacing:.08em}
+.return strong{font:italic 1.35rem/1.3 Georgia,serif}
+a.return:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+</style>
