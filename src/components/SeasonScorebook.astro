@@ -29,6 +29,10 @@ for (const shot of film.shots) {
       <span aria-hidden="true">▶</span> Watch the film · {duration}
     </a>
   </div>
+  <a class="innings" href="/play/cricket-stories/" data-astro-reload>
+    <span><b>Match days</b> From the morning alarm to the boundary rope.</span>
+    <strong>Explore five innings ↗</strong>
+  </a>
   <dl class="totals">
     {totals.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl>
@@ -48,6 +52,9 @@ for (const shot of film.shots) {
 </section>
 <style>
   .season { margin-bottom: 40px; }
+  .innings { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:20px 22px; margin:14px 0 18px; border-radius:9px; color:#e3ecfb; background:linear-gradient(106deg,#09162d,#183752); font:15px/1.5 system-ui,sans-serif; }
+  .innings b { display:block; font:italic 26px/1.3 Georgia,serif; color:white; }
+  .innings strong { color:#ffcf54; font-size:14px; }
   .season h2 { scroll-margin-top: 24px; }
   .screening { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; }
   .season a:hover { text-decoration: underline; text-underline-offset: 4px; }

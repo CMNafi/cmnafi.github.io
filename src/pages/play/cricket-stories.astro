@@ -1,0 +1,93 @@
+---
+import {matches,stages,format,score,rate,caption} from '@/components/innings/model';
+import '@/components/innings/story.css';
+const first=matches[0];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Match days · Five innings | C M Nafi</title>
+  <meta name="description" content="Five mornings of Florida cricket, from the first alarm to the boundary rope. My biggest scores of 2026, told in 3D."/>
+  <link rel="canonical" href={new URL('/play/cricket-stories/',Astro.site)} />
+  <meta name="theme-color" content="#071124"/>
+  <link rel="icon" href="/favicon.svg" />
+</head>
+<body>
+<header>
+  <a class="brand" href="/" aria-label="C M Nafi home"><svg width="40" height="25" viewBox="0 0 49 26" aria-hidden="true"><path d="M0 25 15 1H26L11 25Z" fill="#f42c49"/><path d="M15 25 30 1H38L23 25Z" fill="#ffcb21"/><path d="M30 25 45 1H49L34 25Z" fill="#3186ff"/></svg>CM NAFI</a>
+  <a class="up" href="/play/cricket/">Cricket</a>
+  <nav aria-label="Story tools">
+    <button data-view hidden><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg><span>2D view</span></button>
+    <button data-book hidden><svg viewBox="0 0 24 24"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 0-5-2-10 0zM12 5v15"/></svg>Scorebook</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <section class="copy" aria-label="Match story">
+      <div class="slug"><i></i>Match days <b>/</b> <span data-num>01</span> of {String(matches.length).padStart(2,'0')}</div>
+      <div class="words" aria-live="polite" aria-atomic="true">
+        <p class="event" data-event>{format(first)} · {first.competition}</p>
+        <h1><span data-runs>{first.runs}</span><sup data-star aria-label="not out">*</sup> <small>off <strong data-balls>{first.balls}</strong></small></h1>
+        <h2 data-heading>{first.title}</h2>
+        <p class="text" data-text>{first.intro}</p>
+      </div>
+      <div class="actions" hidden>
+        <button class="primary" data-play><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L17 10 4 18Z"/></svg><span>Play story</span></button>
+        <button class="jump" data-jump>See innings <span>↗</span></button>
+      </div>
+      <div class="stats" hidden>
+        <div class="filters" role="group" aria-label="Performance view">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="four" aria-pressed="false"><i></i><span></span> fours</button>
+          <button data-filter="six" aria-pressed="false"><i></i><span></span> sixes</button>
+          <button data-filter="runs" aria-pressed="false">Run rate</button>
+        </div>
+        <p data-total></p><p data-note></p>
+      </div>
+    </section>
+    <section class="art" aria-label="Illustrated scene">
+      <div class="sky"></div>
+      <div class="viewer" tabindex="0" role="group" aria-label="3D scene. Drag or press the left and right arrow keys to rotate. Double click or press Home to reset.">
+        <canvas id="flat" aria-hidden="true"></canvas><canvas id="world" aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="caption"><span data-team>{first.team}</span>
+      <button data-reset hidden title="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 0 7M4 3v6h6"/></svg>Drag to rotate</button></div>
+    </section>
+  </div>
+  <nav class="timeline" hidden aria-label="Story scenes">
+    <button data-back aria-label="Previous scene" class="arrow"><svg viewBox="0 0 20 20"><path d="M12.5 4L6 10l6.5 6"/></svg></button>
+    <div class="rail">
+      {stages.map((stage,i)=><button data-stage={i} aria-current={i===0?'step':undefined}><i></i><span>{stage}</span></button>)}
+    </div>
+    <button data-next class="arrow" aria-label="Next scene"><svg viewBox="0 0 20 20"><path d="M7 4l6.5 6L7 16"/></svg></button>
+  </nav>
+  <section class="picker" aria-labelledby="pick-title">
+    <div class="legend"><h2 id="pick-title">Choose an innings</h2><a href="/play/cricket/#season-2026">2026 season ↗</a></div>
+    <div class="choices">
+      {matches.map((m,i)=><a data-match={i} aria-current={i===0?'true':undefined} href={'?match='+m.id} aria-label={score(m)+' off '+m.balls+', '+m.competition+', '+format(m)}>
+        <div><b>{score(m)}</b><span>off {m.balls}</span></div>
+        <small>{format(m,false)} <em>· {m.competition}</em></small>
+      </a>)}
+    </div>
+  </section>
+  <noscript><style>.art,.picker{display:none}.hero{display:block}.copy{width:auto}main{min-height:auto}</style>
+    {matches.map(m=><article><h2>{score(m)} off {m.balls} · {format(m)}</h2><p>{m.competition} · {m.team}</p><p>{m.wake} {m.drive} {m.ground} {m.finish}</p><p>{m.fours??'—'} fours · {m.sixes??'—'} sixes · Strike rate {rate(m)}. {caption(m)}</p></article>)}
+  </noscript>
+</main>
+<dialog aria-labelledby="book-title">
+  <div class="bookhead"><h2 id="book-title">My 2026 scorebook</h2><button data-close aria-label="Close scorebook">×</button></div>
+  <p>My five highest scores of 2026. The star means I finished not out.</p>
+  {matches.map((m,i)=><article>
+    <button data-pick={i}><b>{score(m)} off {m.balls}</b> <span>{format(m)} ↗</span></button>
+    <p>{m.team} · {m.competition}{m.opponent?' vs '+m.opponent:''}</p>
+    <p>Strike rate {rate(m)} · {m.fours??'—'} fours · {m.sixes??'—'} sixes</p>
+    <small>{caption(m)}</small>
+  </article>)}
+  <p>Scores and dates come from my season records. The morning routine, drive and ground are illustrations. The shot paths show totals and don’t recreate individual deliveries.</p>
+  <div class="links"><a href="/play/cricket/#season-2026">Season totals ↗</a><a href="/field-notes/five-runs-tb-bengals-vs-mustangs/">Mustangs match report ↗</a><a href="/story/#rangpur-discipline">My story ↗</a></div>
+</dialog>
+<script>import '@/components/innings/player';</script>
+</body>
+</html>
