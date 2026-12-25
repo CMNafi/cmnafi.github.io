@@ -1,215 +1,176 @@
-// A guided time trial. Both map projections represent the same lap. Distances
-// are in metres and velocities are in m/s until they reach the instruments.
-const metres=1120;
-const storageKey='cmnafi.circuit.best.v1';
-const wrap=(x:number)=>(x%1+1)%1;
-const formatTime=(s:number)=>{
-  const ms=Math.round(s*1000);
-  return Math.floor(ms/60000)+':'+((ms%60000)/1000).toFixed(3).padStart(6,'0');
-};
-type Pedal='gas'|'brake';
-type Paint=(position:number,speed:number,braking:boolean,slipping:boolean,slowDown:boolean)=>void;
-const one=<T extends HTMLElement>(s:string)=>document.querySelector<T>(s)!;
+/**
+ * The time trial on Explore. The car steers itself, and you do the pedals.
+ *
+ * It is the same circuit, with the same corner speeds, as the simulated laps on "Where Does F1 Data
+ * Go?", and one of those is the lap to beat. This car is a little stronger than that one, to make up
+ * for human reactions: brake within a third of a second of the sign, all the way round, and you win.
+ * Auto drives carefully, finishes about a second behind the lap to beat, and never sets a record. Distances are metres, and speeds are metres per second until they reach the
+ * instruments.
+ */
+import { RACE_FROM, type Tour } from '../components/explore/tour';
+import { lapClock } from '../components/f1-data/sim/lap';
+import { sample, track } from '../components/f1-data/sim/track';
+import { $, $$, say } from '../components/f1-data/ui/dom';
+import { race as words } from '../data/circuit';
+
+const KEY = 'cmnafi.circuit.best.v2';
+/** Top speed of each gear in km/h, the same as in the simulated lap. */
+const GEARS = [0, 96, 134, 171, 207, 243, 279, 315, 360];
+type Pedal = 'gas' | 'brake';
+
+/** How hard it can slow down. The faster it goes, the harder the air presses it onto the road. */
+const brakes = (v: number) => 15.5 + 0.0038 * v * v;
+const drag = (v: number) => 0.00092 * v * v;
+const engine = (v: number) => Math.min(12, 720 / Math.max(v, 12));
+/** Auto takes everything a little slower than it could. */
+const CAREFUL = 0.94;
+
+/** The most you can be doing at each point of the lap and still make every corner ahead. */
+export function safeSpeeds(limit: Float32Array) {
+  const safe = limit.map(v => v * 0.985), n = safe.length;
+  for (let pass = 0; pass < 2; pass++) for (let i = n - 1; i >= 0; i--) {
+    const v = safe[(i + 1) % n];
+    safe[i] = Math.min(safe[i], Math.sqrt(v * v + 2 * (brakes(v) * 0.86 + drag(v)) * track.step));
+  }
+  return safe;
+}
 
 export class CircuitRace {
-  active=false;
-  private distance=0;
-  private speed=0;
-  private elapsed=0;
-  private lap=1;
-  private best=Infinity;
-  private frame=0;
-  private last=0;
-  private lastLap=0;
-  private auto=false;
-  private paused=false;
-  private start=0;
-  private limits:number[]=[];
-  private inputs=new Map<string,Pedal>();
-  private throttlePulse=0;
-  private brakePulse=0;
-  private clock=one('[data-clock]');
-  private counter=one('[data-lap-count]');
-  private record=one('[data-best]');
-  private gear=one('[data-gear]');
-  private note=one('.instructions');
-  private bar=one('.lap-meter i');
-  private autoButton=one<HTMLButtonElement>('[data-auto]');
-  private pedals=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-input]'));
-  private leds=Array.from(document.querySelectorAll<SVGElement>('[data-rpm]'));
-  private speedometers=Array.from(document.querySelectorAll('[data-speed]'));
-  private paint:Paint;
-  constructor(paint:Paint){
-    this.paint=paint;
-    try {
-      const value=Number(localStorage.getItem(storageKey));
-      if(Number.isFinite(value)&&value>0)this.best=value;
-    }catch{}
-    this.autoButton.onclick=()=>this.toggleAuto();
-    one('[data-reset]').onclick=()=>this.reset();
-    for(const el of this.pedals){
-      const pedal=el.dataset.input as Pedal;
-      el.oncontextmenu=e=>e.preventDefault();
-      el.onpointerdown=e=>{
-        if(e.button!==0 || !this.active)return;
-        el.setPointerCapture(e.pointerId);
-        this.press('p'+e.pointerId,pedal);
-      };
-      el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>this.release('p'+e.pointerId);
-      el.onclick=e=>{if(e.detail===0){this.press('click',pedal);this.release('click')}};
+  running = false;
+  auto = false;
+  /** Seconds on the clock. It starts at the line. */
+  elapsed = 0;
+  private timed = false;
+  /** Auto has driven some of this lap, so it does not count. */
+  private helped = false;
+  private lap = 1;
+  private best = Infinity;
+  private readonly held = new Map<string, Pedal>();
+  /** A click on a pedal, from a keyboard or a switch, counts as a short press. */
+  private readonly tap = { gas: 0, brake: 0 };
+  private readonly pedals = $$<HTMLButtonElement>('[data-pedal]');
+  private readonly self = $<HTMLButtonElement>('[data-auto]');
+  private readonly lamps = $$('[data-revs] i');
+
+  /** `limit` is how fast each bend can be taken, `target` the time to beat, and `moved` is called when it starts. */
+  constructor(private readonly tour: Tour, private readonly limit: Float32Array, private readonly safe: Float32Array, private readonly target: number, private readonly moved: () => void) {
+    try { const saved = Number(localStorage.getItem(KEY)); if (saved > 20) this.best = saved; } catch { /* a private window */ }
+    this.self.addEventListener('click', () => { if (this.auto && this.running) this.pause(); else { this.letGo(); this.setAuto(true); this.go(); } });
+    $('[data-restart]').addEventListener('click', () => this.reset());
+    for (const pedal of this.pedals) {
+      const kind = pedal.dataset.pedal as Pedal;
+      pedal.addEventListener('contextmenu', event => event.preventDefault());
+      pedal.addEventListener('pointerdown', event => { if (event.button) return; pedal.setPointerCapture(event.pointerId); this.press(`p${event.pointerId}`, kind); });
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) pedal.addEventListener(name, event => this.release(`p${event.pointerId}`));
+      pedal.addEventListener('click', event => { if (!event.detail) { this.press('click', kind); this.release('click'); } });
     }
-    const keys:Record<string,Pedal>={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake'};
-    document.addEventListener('keydown',e=>{
-      if(!this.active||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
-      if(keys[e.code]){
-        e.preventDefault();
-        if(!e.repeat)this.press(e.code,keys[e.code]);
-      }else if(e.code==='KeyR'&&!e.repeat)this.reset();
-      else if(e.code==='Escape')this.pause();
+    const keys: Record<string, Pedal> = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake' };
+    addEventListener('keydown', event => {
+      if (tour.where !== 'race' || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
+      if (keys[event.code]) { event.preventDefault(); if (!event.repeat) this.press(event.code, keys[event.code]); }
+      else if (event.code === 'KeyR' && !event.repeat) this.reset();
+      else if (event.code === 'Escape') this.pause();
     });
-    document.addEventListener('keyup',e=>this.release(e.code));
-    window.addEventListener('blur',()=>this.pause());
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)this.pause()});
+    addEventListener('keyup', event => this.release(event.code));
+    addEventListener('blur', () => this.pause());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.pause(); });
   }
-  setTrack(path:SVGPathElement,length:number,grid:number){
-    this.start=1-grid/length;
-    // Curvature sampled once per circuit, never in the animation loop.
-    // Use the angle swept by a short section to estimate the grip limit.
-    const count=450;
-    const points=Array.from({length:count},(_,i)=>path.getPointAtLength(wrap(this.start+i/count)*length));
-    this.limits=points.map((p,i)=>{
-      const a=points[(i+count-4)%count],b=points[(i+4)%count];
-      const theta=Math.atan2(b.y-p.y,b.x-p.x)-Math.atan2(p.y-a.y,p.x-a.x);
-      const curvature=Math.abs(2*Math.sin(theta/2))/(metres*4/count);
-      return Math.min(92,Math.max(31,Math.sqrt(44/Math.max(.001,curvature))));
-    });
-    if(this.active)this.render();
+
+  /** Back to the start, with the clock at zero. */
+  reset() {
+    this.letGo(); this.setAuto(false);
+    this.running = this.timed = this.helped = false; this.elapsed = 0; this.lap = 1;
+    Object.assign(this.tour, { s: RACE_FROM, speed: 0, braking: 0, slip: 0, started: false });
+    this.note(matchMedia('(pointer: coarse)').matches ? words.ready : words.keys);
+    say($('[data-best]'), this.best < Infinity ? lapClock(this.best) : words.none);
+    say($('[data-target]'), lapClock(this.target));
+    this.show(false);
+    this.moved();
   }
-  enter(){
-    this.active=true;
-    this.reset();
+  pause() {
+    if (!this.running) return;
+    this.letGo(); this.setAuto(false);
+    this.running = false;
+    this.note(words.paused);
+    document.body.classList.remove('slow-down');
   }
-  leave(){
-    this.pause();
-    this.active=false;
+  private go() {
+    if (this.tour.where !== 'race') return;
+    this.running = this.tour.started = true;
+    this.note(this.auto ? words.auto : words.driving);
+    this.moved();
   }
-  private setAuto(value:boolean){
-    this.auto=value;
-    this.autoButton.setAttribute('aria-pressed',String(value));
-    this.autoButton.textContent=value?'Pause':'Auto';
-  }
-  private toggleAuto(){
-    if(!this.active)return;
-    if(this.auto){this.pause();return}
-    this.clearInputs();
-    this.setAuto(true);
-    this.startEngine();
-  }
-  private clearInputs(){
-    this.inputs.clear();
-    this.throttlePulse=this.brakePulse=0;
-    this.pedals.forEach(el=>el.classList.remove('held'));
-  }
-  pause(){
-    if(!this.active)return;
-    cancelAnimationFrame(this.frame);
-    this.frame=0;
-    this.paused=true;
-    this.clearInputs();
+  private letGo() { this.held.clear(); this.tap.gas = this.tap.brake = 0; for (const pedal of this.pedals) pedal.classList.remove('held'); }
+  private setAuto(on: boolean) { this.auto = on; this.helped ||= on; this.self.setAttribute('aria-pressed', String(on)); }
+  private press(id: string, pedal: Pedal) {
+    if (this.tour.where !== 'race') return;
+    const tookOver = this.auto;
     this.setAuto(false);
-    this.note.textContent='Paused. Use Gas or Auto to resume.';
+    this.held.set(id, pedal);
+    this.tap[pedal] = 0.17;
+    this.pedals.find(button => button.dataset.pedal === pedal)?.classList.add('held');
+    if (!this.running || tookOver) this.go();
   }
-  private reset(){
-    this.pause();
-    this.distance=this.speed=this.elapsed=this.lastLap=0;
-    this.lap=1;
-    this.record.textContent=this.best===Infinity?'–:––.–––':formatTime(this.best);
-    this.note.textContent=matchMedia('(pointer: coarse)').matches?
-      'Hold Gas to drive. Brake on red, or tap Auto.':
-      'Hold ↑ to drive and ↓ to brake. Steering is automatic.';
-    this.render();
+  private release(id: string) {
+    const pedal = this.held.get(id);
+    if (!pedal) return;
+    this.held.delete(id);
+    if (![...this.held.values()].includes(pedal)) this.pedals.find(button => button.dataset.pedal === pedal)?.classList.remove('held');
   }
-  private press(id:string,pedal:Pedal){
-    this.setAuto(false);
-    this.inputs.set(id,pedal);
-    if(pedal==='gas')this.throttlePulse=.18;
-    else this.brakePulse=.16;
-    this.pedals.find(el=>el.dataset.input===pedal)?.classList.add('held');
-    this.startEngine();
+
+  tick(dt: number) {
+    // Someone went on to a stop or back to the map in the middle of a lap.
+    if (this.tour.where !== 'race') this.pause();
+    if (!this.running) return;
+    // Small steps, so that slow devices do not drive a different race.
+    for (let left = dt; left > 1e-6;) { const step = Math.min(left, 1 / 120); left -= step; this.drive(step); }
+    this.show(this.tour.speed > sample(this.safe, this.tour.s + this.tour.speed * 0.28) + 1);
   }
-  private release(id:string){
-    const pedal=this.inputs.get(id);
-    if(!pedal)return;
-    this.inputs.delete(id);
-    if(![...this.inputs.values()].includes(pedal))this.pedals.find(el=>el.dataset.input===pedal)?.classList.remove('held');
+
+  private drive(dt: number) {
+    const { tour } = this, v = tour.speed, held = [...this.held.values()];
+    let brake = held.includes('brake') || this.tap.brake > 0, gas = !brake && (held.includes('gas') || this.tap.gas > 0);
+    if (this.auto) { const calm = sample(this.safe, tour.s + v * 0.1) * CAREFUL - 0.8; brake = v > calm + 0.7; gas = v < calm; }
+    this.tap.gas -= dt; this.tap.brake -= dt;
+    // Too fast for the bend: the tyres slide, and that costs more time than braking would have.
+    const over = Math.max(0, v - sample(this.limit, tour.s) * 1.02), slide = over ? 13 + over * 2.4 : 0;
+    const next = Math.max(0, v + ((brake ? -brakes(v) : gas ? engine(v) : -3.4) - drag(v) - slide) * dt), on = (v + next) / 2 * dt;
+    tour.speed = next;
+    tour.braking += ((brake && v > 0.5 ? 1 : 0) - tour.braking) * Math.min(1, dt * 14);
+    tour.slip += (Math.min(1, over / 6) - tour.slip) * Math.min(1, dt * 9);
+    tour.s += on;
+    if (this.timed) this.elapsed += dt;
+    if (tour.s < track.length) return;
+    tour.s -= track.length;
+    const late = on > 0 ? dt * Math.min(1, tour.s / on) : 0;
+    if (this.timed) this.finish(this.elapsed - late);
+    this.timed = true;
+    this.helped = this.auto;
+    this.elapsed = late;
   }
-  private startEngine(){
-    if(this.frame)return;
-    this.paused=false;
-    this.last=performance.now();
-    this.note.textContent=this.auto?'Auto driving · Take control with Gas or Brake.':'Brake when the line turns red. The car steers for you.';
-    this.frame=requestAnimationFrame(this.tick);
-  }
-  private tick=(now:number)=>{
-    if(!this.active||this.paused)return;
-    const dt=Math.min(.08,Math.max(0,(now-this.last)/1000));
-    this.last=now;
-    const n=this.limits.length;
-    const i=Math.floor(this.distance/metres*n)%n;
-    const grip=this.limits[i];
-    const pressed=[...this.inputs.values()];
-    let brake=pressed.includes('brake')||this.brakePulse>0;
-    let gas=pressed.includes('gas')||this.throttlePulse>0;
-    // Work back from the next apex. Give a human driver a short reaction window.
-    let safe=91,advisory=91;
-    for(let k=0;k<50;k+=2){
-      const apex=this.limits[(i+k)%n]*.97;
-      const ahead=k*metres/n;
-      safe=Math.min(safe,Math.sqrt(apex*apex+2*32*ahead));
-      advisory=Math.min(advisory,Math.sqrt(apex*apex+2*32*Math.max(0,ahead-this.speed*.38)));
+
+  private finish(time: number) {
+    const before = this.best, record = time < before, beaten = time < this.target;
+    this.lap++;
+    if (this.helped) { this.note(`${lapClock(time)}. ${words.helped}`); return; }
+    if (record) {
+      this.best = time;
+      say($('[data-best]'), lapClock(time));
+      try { localStorage.setItem(KEY, String(time)); } catch { /* a private window */ }
     }
-    if(this.auto){
-      gas=this.speed<safe-.4;
-      brake=this.speed>safe+.6;
-    }
-    this.throttlePulse-=dt;
-    this.brakePulse-=dt;
-    const slip=this.speed>grip+4;
-    const acceleration=brake?-38:gas?12.8:-3.4;
-    const drag=.0015*this.speed*this.speed;
-    const loss=slip?Math.min(48,18+(this.speed-grip)*1.4):0;
-    const previous=this.speed;
-    this.speed=Math.max(0,Math.min(92,this.speed+(acceleration-drag-loss)*dt));
-    const travel=(previous+this.speed)*.5*dt;
-    if(this.elapsed>0||travel>0)this.elapsed+=dt;
-    this.distance+=travel;
-    if(this.distance>=metres){
-      this.distance-=metres;
-      const leftover=dt*this.distance/travel;
-      this.lastLap=this.elapsed-leftover;
-      this.lap++;
-      this.elapsed=leftover;
-      const record=this.lastLap<this.best;
-      if(record){
-        this.best=this.lastLap;
-        this.record.textContent=formatTime(this.best);
-        try{localStorage.setItem(storageKey,String(this.best))}catch{}
-      }
-      this.note.textContent=(record?'Personal best · ':'Last lap · ')+formatTime(this.lastLap);
-    }
-    this.render(brake,slip,this.speed>advisory+1);
-    this.frame=requestAnimationFrame(this.tick);
-  };
-  private render(braking=false,slipping=false,slowDown=false){
-    const progress=this.distance/metres,kmh=Math.round(this.speed*3.6);
-    this.paint(this.start+progress,kmh,braking,slipping,slowDown);
-    this.bar.style.transform='scaleX('+progress+')';
-    this.clock.textContent=formatTime(this.elapsed);
-    this.counter.textContent=String(this.lap).padStart(2,'0');
-    const gear=Math.min(8,1+Math.floor(kmh/42));
-    this.gear.textContent=String(gear);
-    this.speedometers.forEach(el=>el.textContent=String(kmh));
-    const revs=kmh?(kmh-(gear-1)*42)/42*10+6:0;
-    this.leds.forEach((el,i)=>el.style.opacity=i<revs?'1':'.16');
+    const gap = Math.abs(time - (record ? this.target : before)).toFixed(3);
+    this.note(`${lapClock(time)}. ${(beaten && record ? words.beaten : record ? words.record : words.slower).replace('{gap}', gap)}`);
+  }
+
+  private note(text: string) { say($('[data-race-note]'), text); }
+  private show(slow: boolean) {
+    const { tour } = this, fast = Math.round(tour.speed * 3.6);
+    let gear = 1;
+    while (gear < 8 && fast > GEARS[gear] * 0.955) gear++;
+    const revs = Math.min(1, Math.max(0, (fast / GEARS[gear] - 0.62) / 0.34));
+    say($('[data-speed]'), String(fast)); say($('[data-gear]'), String(gear)); say($('[data-clock]'), lapClock(this.elapsed)); say($('[data-lap]'), String(this.lap));
+    this.lamps.forEach((lamp, i) => lamp.classList.toggle('on', i < revs * this.lamps.length));
+    $('[data-lap-bar]').style.transform = `scaleX(${this.timed ? tour.s / track.length : 0})`;
+    document.body.classList.toggle('slow-down', slow);
   }
 }

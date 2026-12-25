@@ -1,0 +1,81 @@
+---
+/**
+ * Everything there is to read on Explore, one article for each place you can be. Without JavaScript
+ * they simply follow each other down the page, with the same links.
+ */
+import { chapters, end, intro, number, onTheWay, race, type Stop } from '@/data/circuit';
+interface Props { stops: Stop[] }
+const { stops } = Astro.props;
+const passed = (stop: Stop) => onTheWay[stop.id].map(turn => chapters[turn - 1]);
+---
+<div class="words">
+  <article class="word word-intro" data-for="map" id="start" data-shown>
+    <h1 id="title-map" tabindex="-1">{intro.title}</h1>
+    {intro.text.map(text => <p>{text}</p>)}
+    <p class="starts">
+      <a class="button main" href="#stop-story" data-drive="0">{intro.start}</a>
+      <a class="button" href="#race" data-race>{intro.race}</a>
+    </p>
+    <ol class="places">
+      {stops.map((stop, i) => <li><a href={stop.path} data-visit={i}><b>{number(i)}</b> {stop.name}</a></li>)}
+    </ol>
+    <p class="unseen">{intro.scene}</p>
+  </article>
+
+  {stops.map((stop, i) => (
+    <article class="word word-stop" data-for={stop.id} id={`stop-${stop.id}`}>
+      <p class="where"><b>{i + 1}</b> of {stops.length}, {stop.name}</p>
+      <h2 id={`title-${stop.id}`} tabindex="-1">{stop.title}</h2>
+      <p>{stop.text}</p>
+      <div class="pick" role="group" aria-label={stop.pick}>
+        <p class="ask" aria-hidden="true">{stop.pick}</p>
+        <div class="chips">
+          {stop.choices.map((choice, k) => <button type="button" data-choice={k} aria-pressed={k === 0 && !stop.before ? 'true' : 'false'}>{choice.label}</button>)}
+        </div>
+        <p class="chosen"><a data-link data-leave href={stop.choices[0].link[1]}>{stop.choices[0].link[0]}</a></p>
+      </div>
+      <p class="opens">
+        <a class="button main" data-leave href={stop.path}>{stop.open}</a>
+        {stop.more.map(([text, href]) => <a class="also" data-leave href={href}>{text}</a>)}
+      </p>
+      {passed(stop).length > 0 && <p class="fine came">You came through {passed(stop).map((chapter, k) => <>{k > 0 && ' and '}<a data-leave href={`/story/#${chapter.slug}`}>{chapter.name}</a></>)}.</p>}
+      <p class="unseen">{stop.scene}</p>
+      <ul class="says-still">
+        {stop.choices.map(choice => <li><span class="raw">{choice.raw}</span> <span class="plain">{choice.plain}</span> <a href={choice.link[1]}>{choice.link[0]}</a></li>)}
+      </ul>
+    </article>
+  ))}
+
+  <article class="word word-drive" data-for="drive" aria-live="polite">
+    <p class="where" data-turn></p>
+    <h2 id="title-drive" tabindex="-1" data-corner></h2>
+    <p data-corner-text></p>
+    <p class="chosen"><a data-corner-link data-leave href="/story/"></a></p>
+  </article>
+
+  <article class="word" data-for="race" id="race">
+    <p class="where">{race.where}</p>
+    <h2 id="title-race" tabindex="-1">{race.title}</h2>
+    <p>{race.text}</p>
+    <dl class="times">
+      <div class="clock"><dt>Lap <span data-lap>1</span></dt><dd data-clock>0.000</dd></div>
+      <div><dt>{race.best}</dt><dd data-best>{race.none}</dd></div>
+      <div><dt>{race.target}</dt><dd data-target></dd></div>
+    </dl>
+    <p class="note" data-race-note role="status">{race.keys}</p>
+    <p class="fine"><a data-leave href="/play/f1-data/#lap">{race.about}</a></p>
+  </article>
+
+  <article class="word word-intro" data-for="end" id="finish">
+    <h2 id="title-end" tabindex="-1">{end.title}</h2>
+    <p>{end.text}</p>
+    <p class="starts">
+      <a class="button main" href="#race" data-race>{end.race}</a>
+      <a class="button" href="#stop-story" data-drive="0">{end.again}</a>
+    </p>
+    <ol class="places">
+      {stops.map((stop, i) => <li><a href={stop.path} data-visit={i}><b>{number(i)}</b> {stop.name}</a></li>)}
+    </ol>
+    <p class="unseen">{end.scene}</p>
+  </article>
+</div>

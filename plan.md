@@ -9,6 +9,18 @@
 
 ## 0. The one-sentence vision
 
+### December 25, 2026: two pages, one 3D circuit
+
+`/explore/` and the new `/play/f1-data/` share one circuit, one car, one camera and one way of telling a story: at every stop there are the words the room would use, and then one plain line. `/play/f1-data/` ("Where Does F1 Data Go?") follows one locked tyre through five rooms, from the car to the TV, with a simulated lap and every number sourced at the bottom. `/explore/` ("The circuit") follows Nafi through nine corners, which are the nine story chapters, and eight stops, which are the sections of this site. A red ribbon joins the stops and finds a new job at each of them. The stops now follow his life rather than the menu: Story, Idea Map, Play, Field Notes, Garage, Cricket, Films, Connect. The time trial stays. The two pages meet at turn five.
+
+Both are standalone documents without `BaseLayout`: no analytics, no web fonts, no keys, and no requests to other sites while they run. Their night palette of navy, red and yellow, and their own components in `src/components/f1-data/` and `src/components/explore/`, supersede the shared tokens and the telemetry-only primitive rule on these two pages. They add one dependency, `three`, which loads after the words and is never loaded for the simple view. Everything has a flat version for devices without WebGL, for data saver and by choice, stays still for reduced motion, and reads in order without JavaScript.
+
+All movement is simulated and labelled as such. Cars, livery and lettering are made up, and no team, sponsor or driver marks are used. Facts on Explore come from STORY.md, the story chapters and published notes, and its idea map, note titles and films are read from the site's own data at build time. `src/components/f1-data/README.md` says where to edit words and numbers.
+
+### December 24, 2026: Connect becomes a postcard
+
+`/connect` is a two-sided postcard from Land O' Lakes. The picture's sky follows the real position of the sun there. Visitors pick one of six topic stamps, turn the card over, and write; the note opens in their own email app or Gmail, or is copied. Nothing is sent or stored by the site beyond a draft in the visitor's own browser tab. `/connect/?about=cricket` (any topic id) and `/connect/?note=<slug>` open the card already stamped. The plain contact links stay on the page and work without JavaScript. The paper card and stamp artwork are scoped to `src/components/connect/` and supersede the telemetry-only primitive rule there.
+
 ### November 12, 2026: one clean site
 
 The site had drifted into two visual systems and four different headers. This redesign makes it one. It supersedes the October 14 homepage beta hub, the October 15 four-act and unified-story homepage entries, and the "lap-time counter in the corner" through-line in section 2.
@@ -97,7 +109,8 @@ Six main sections. Everything else is a sub-route. The October 2026 Play brief a
 |---|---|---|
 | `/` | **Pit Wall**, the strategist's view | Hero, current lap (what's shipping now), top 3 "sectors" as cards, latest post, signature garage peek |
 | `/garage` | **The Garage** (replaces `/projects` + `/brewing`) | The **brewing animation** is the hero. Every project is a car on a lift. Click → detail page. |
-| `/play` | **Off the clock** | FPL, Formula 1, cricket, predictions, and a rivalry board. Existing Garage routes remain stable. |
+| `/play` | **Off the clock** | FPL, Formula 1, cricket, predictions, a rivalry board, and where F1 data goes. Existing Garage routes remain stable. |
+| `/explore` | **The circuit** | One 3D lap past every section of the site, in the order of the story. |
 | `/field-notes` | **Telemetry log** | Blog. Posts render as race-weekend reports. |
 | `/story` | **Driver bio** | The human story, interests, cricket, books, sports. |
 | `/connect` | **Parc fermé** | Contact, socials, feeds. |

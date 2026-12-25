@@ -1,0 +1,293 @@
+/* Where Does F1 Data Go? The parts that only this page has. The shared look is in base.css.
+   Yellow is saved for two things: the moment we follow, and the main button. */
+
+/* Links inside text keep their size but can be tapped a little above and below. */
+.mine a, .rooms a, .lead a, .sources .list > li > a, .honest a { position: relative; }
+.mine a::after, .rooms a::after, .lead a::after, .sources .list > li > a::after, .honest a::after { content: ""; position: absolute; inset: -11px -4px; }
+/* Source numbers are small on purpose, with a bigger invisible area to tap. Inline, so they never drop to a line of their own. */
+.cite { position: relative; margin: 0 1px 0 2px; padding: 0 1px; font: 600 11px/1 var(--mono); color: var(--quiet); text-decoration: none; vertical-align: 0.42em; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+.cite::after { content: ""; position: absolute; inset: -11px -7px; }
+.cite:hover { color: var(--text); border-color: currentColor; }
+
+/* The opening picture. It is there before the 3D scene is, it stays for the simple view, and it is all there is without JavaScript. */
+.poster { position: absolute; inset: 0; transition: opacity 0.9s, visibility 0.9s; }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.js .view[data-ready]:not([data-fixed]) .poster, .js body:not([data-stage="intro"]) .poster { opacity: 0; visibility: hidden; }
+
+/* ---------------------------------------------------------------- control panels */
+.desk { padding: 16px 18px 18px; border: 1px solid var(--hair); border-radius: 6px; background: var(--panel); font-size: 15px; line-height: 1.5; color: var(--soft); }
+.desk h3 { font-size: 16px; font-weight: 700; line-height: 1.35; color: var(--text); }
+.tabs { display: flex; gap: 18px; margin: -6px 0 12px; border-bottom: 1px solid var(--hair); }
+.tabs button { min-height: 44px; margin-bottom: -1px; padding: 0 1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--quiet); font-weight: 600; font-size: 15px; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--text); }
+.pane > * + *, .desk > * + .fine { margin-top: 12px; }
+.spot > * + * { margin-top: 8px; }
+.live { display: flex; gap: 8px; }
+.live div { flex: 1 1 0; min-width: 0; padding: 8px 0 6px; border-top: 1px solid var(--hair); }
+.live dt { font-size: 12.5px; line-height: 1.3; color: var(--quiet); }
+.live dd { color: var(--text); white-space: nowrap; }
+.live output { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+.live small, .battery small, .row small { margin-left: 4px; font: 500 12px var(--mono); color: var(--quiet); }
+.count { padding-top: 12px; border-top: 1px solid var(--hair); }
+.count .segments { margin: 8px 0; }
+.desk-lap .segments:not(.small) button { flex-basis: auto; }
+.swap { min-height: 4.5em; }
+.buffer { height: 10px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.buffer i { display: block; height: 100%; width: 100%; background: var(--sun); transform: scaleX(0); transform-origin: left; }
+
+.lanes { display: grid; gap: 12px; }
+.lane { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; color: var(--text); font-weight: 600; }
+.lane b { font: 600 14px/1.6 var(--mono); }
+.lane i { grid-column: 1 / -1; height: 12px; border-radius: 0 4px 4px 0; background: rgba(255, 255, 255, 0.07); }
+.lane u { display: block; height: 100%; width: calc(var(--ms) / 400 * 100%); border-radius: 0 4px 4px 0; background: #4a90ff; }
+.lanes.go u { animation: travel calc(var(--ms) * 10ms) linear both; }
+@keyframes travel { from { width: 0; } }
+.volume { display: grid; gap: 12px; }
+.volume h3 { font-size: 14px; font-weight: 600; }
+.squares { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+.squares i { width: 15px; height: 15px; border-radius: 2px; background: #4a90ff; }
+.squares.cable i { background: #c98f0c; }
+.squares i.maybe { background: transparent !important; box-shadow: inset 0 0 0 1.5px #4a90ff; }
+.squares.cable i.maybe { box-shadow: inset 0 0 0 1.5px #c98f0c; }
+.desk table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.desk caption { padding-bottom: 6px; text-align: left; color: var(--quiet); font-size: 13.5px; line-height: 1.45; }
+.desk th, .desk td { padding: 6px 0; border-top: 1px solid var(--hair); text-align: left; font-weight: 500; }
+.desk td { text-align: right; font-family: var(--mono); color: var(--text); white-space: nowrap; }
+.desk thead th { border-top: 0; color: var(--quiet); font-size: 12.5px; }
+.desk thead th:not(:first-child) { text-align: right; }
+
+/* Buttons that move the 3D camera have nothing to do in the simple view. */
+.show:has(.view[data-fixed]) .needs-3d { display: none; }
+
+/* The lap as lines */
+.place { margin-bottom: 8px; }
+.traces figcaption, .gaps figcaption, .stint figcaption { font-size: 13px; color: var(--quiet); }
+.traces .plot { position: relative; height: 236px; margin-top: 6px; border-radius: 2px; cursor: crosshair; touch-action: pan-y; }
+.traces canvas, .gaps canvas, .stint canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.row { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 0; font-size: 12.5px; line-height: 1.2; color: var(--soft); pointer-events: none; background: linear-gradient(90deg, rgba(8, 18, 39, 0.9) 82%, transparent); }
+.row i { width: 10px; height: 3px; border-radius: 2px; }
+.row output { min-width: 3ch; color: var(--text); font-size: 13px; font-weight: 600; text-align: right; }
+.lock { position: absolute; top: -3px; padding: 0 5px; font-size: 12px; font-weight: 650; color: var(--sun); white-space: nowrap; pointer-events: none; }
+.read { position: absolute; z-index: 2; top: 0; min-width: 122px; padding: 8px 10px; border: 1px solid var(--hair); border-radius: 4px; background: #0b1831; font: 500 12.5px/1.6 var(--mono); color: var(--text); pointer-events: none; }
+.read b { display: block; font: 650 12.5px/1.4 var(--sans); }
+.read span { display: flex; justify-content: space-between; gap: 12px; }
+.read i { font-style: normal; color: var(--quiet); }
+.turns { position: relative; height: 18px; margin-top: 3px; }
+.turns li { position: absolute; translate: -50% 0; font: 500 11.5px/1.5 var(--mono); color: var(--quiet); }
+.gauges { display: flex; gap: 20px; }
+.tyres { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 14px; }
+.tyres p { display: grid; grid-template-columns: 12px auto; column-gap: 8px; font-size: 12.5px; line-height: 1.2; color: var(--quiet); }
+.tyres i { grid-row: span 2; display: flex; align-items: flex-end; width: 12px; height: 32px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.tyres u { display: block; width: 100%; height: 100%; background: #4a90ff; transform-origin: bottom; }
+.tyres .low u { background: var(--sun); }
+.tyres .gone u { background: var(--red); }
+.tyres output { color: var(--text); font-size: 14px; font-weight: 600; }
+.battery { flex: 1; font-size: 13px; color: var(--quiet); }
+.battery output { margin-left: 4px; color: var(--text); font-size: 17px; font-weight: 600; }
+.battery i { display: block; height: 14px; margin: 5px 0 4px; border-radius: 0 4px 4px 0; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.battery u { display: block; height: 100%; background: #4a90ff; transform-origin: left; border-radius: 0 4px 4px 0; }
+.with { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.table summary { display: flex; align-items: center; min-height: 40px; color: var(--quiet); font-size: 14px; cursor: pointer; }
+.table summary:hover { color: var(--text); }
+.slide { display: block; }
+.slide span { display: block; color: var(--text); font-weight: 600; }
+.slide output { font-size: 19px; }
+.slide input { width: 100%; height: 44px; margin: 0; accent-color: var(--sun); cursor: pointer; }
+.stint .plot { position: relative; height: 132px; margin-top: 6px; }
+.stint .key { position: absolute; display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--soft); translate: -50% 0; }
+.key i { width: 10px; height: 3px; border-radius: 2px; background: var(--sun); }
+.key.hard i { background: #dfe7f6; }
+.verdict { min-height: 3em; color: var(--text); }
+
+.flags { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.flags button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 62px; padding: 9px 2px 6px; border: 1px solid var(--hair); border-radius: 4px; background: none; font-size: 12.5px; font-weight: 600; line-height: 1.15; }
+.flags button:hover { background: rgba(255, 255, 255, 0.08); }
+.flags button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #0a1428; }
+.flags i { display: grid; place-items: center; width: 26px; height: 18px; border-radius: 2px; font: 800 9.5px/1 var(--sans); font-style: normal; color: #0a1428; background: #2fd08a; }
+.flags [data-flag="yellow"] i { background: var(--sun); }
+.flags [data-flag="vsc"] i { background: #0a1428; box-shadow: inset 0 0 0 2px var(--sun); color: var(--sun); }
+.flags [data-flag="vsc"] i::before { content: "VSC"; }
+.flags [data-flag="sc"] i { background: var(--sun); }
+.flags [data-flag="sc"] i::before { content: "SC"; }
+.flags [data-flag="red"] i { background: var(--red); }
+.detail h3 { margin-bottom: 3px; }
+.gaps .plot { position: relative; height: 78px; margin-top: 4px; }
+.gaps .with { font-size: 14px; }
+.feed td:nth-child(2) { text-align: right; }
+.switches { display: grid; gap: 4px; }
+.switches li { padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+.switches li:last-child { border: 0; }
+.switches p { padding-left: 52px; margin-top: -5px; font-size: 14px; color: var(--quiet); }
+.solo { margin-bottom: 4px; }
+
+.clock output { font-size: 46px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.05; color: var(--text); }
+.sectors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+.sectors li { padding-top: 6px; border-top: 3px solid var(--hair); font-size: 13px; color: var(--quiet); }
+.sectors li.done { border-color: #2fd08a; }
+.sectors output { display: block; font-size: 17px; font-weight: 600; color: var(--text); }
+.desk-lap > * + * { margin-top: 12px; }
+.desk-lap .traces .plot { height: 178px; }
+.desk-lap .traces { margin-top: 16px; }
+.mini { width: 100%; height: 96px; display: block; }
+
+/* ---------------------------------------------------------------- television */
+.tv { position: absolute; pointer-events: none; font-size: 15px; line-height: 1.25; text-shadow: none; }
+.tower { position: absolute; left: 0; top: 0; width: 168px; }
+.tower li { display: grid; grid-template-columns: 24px 5px 1fr auto; align-items: center; gap: 7px; height: 27px; padding-right: 8px; background: rgba(5, 11, 24, 0.86); font-weight: 700; }
+.tower li + li { margin-top: 1px; }
+.tower b { height: 100%; display: grid; place-items: center; background: #f4f8ff; color: #0a1428; font-size: 13px; }
+.tower i { height: 17px; }
+.tower u { text-decoration: none; font: 600 12.5px var(--mono); color: var(--soft); }
+.tower li.ours { background: rgba(255, 207, 49, 0.94); color: #0a1428; }
+.tower li.ours u { color: #0a1428; }
+.tower .tyre { display: none; width: 17px; height: 17px; margin-left: 5px; border: 3px solid var(--sun); border-radius: 50%; vertical-align: -4px; }
+.tower.tyres-on .tyre { display: inline-block; background: #0a0f1c; }
+.tower.tyres-on { width: 192px; }
+.pedals { position: absolute; left: 0; bottom: 0; display: grid; grid-template-columns: auto auto 74px; gap: 3px 14px; align-items: center; padding: 10px 14px; background: rgba(5, 11, 24, 0.86); border-left: 4px solid var(--sun); }
+.pedals p { grid-row: span 2; }
+.pedals output { font: 800 30px/1 var(--sans); font-variant-numeric: tabular-nums; display: block; min-width: 2.1ch; }
+.pedals .gear output { min-width: 1ch; }
+.pedals small { font-size: 12px; color: var(--quiet); }
+.pedals i { height: 11px; background: rgba(255, 255, 255, 0.14); }
+.pedals u { display: block; height: 100%; background: #1c9e7c; transform-origin: left; }
+.pedals .stop u { background: #f04a63; }
+.tracker { position: absolute; right: 0; bottom: 0; width: 214px; height: 112px; background: rgba(5, 11, 24, 0.82); }
+.battle { position: absolute; right: 0; top: 0; width: 214px; padding: 9px 12px; background: rgba(5, 11, 24, 0.86); border-top: 3px solid var(--sun); font-size: 13px; color: var(--soft); }
+.battle .pair { display: flex; justify-content: space-between; align-items: baseline; font: 600 14px var(--mono); }
+.battle b { font: 800 19px var(--sans); color: var(--text); }
+.lower { position: absolute; left: 50%; bottom: 138px; translate: -50% 0; padding: 7px 14px; background: var(--red); color: #fff; white-space: nowrap; font-weight: 600; transform: scaleX(0); transform-origin: left; transition: transform 0.28s; }
+.lower.on { transform: none; }
+/* In the simple view the middle of the picture is the map. It starts below the graphics, at --map pixels,
+   and the banner sits right above it. */
+.view { --map: 362; }
+.view[data-fixed] :is(.tracker, .pedals) { background: #060d1c; }
+.view[data-fixed] .lower { top: calc(var(--map) * 1px - 129px); bottom: auto; }
+[data-stage="broadcast"] .view[data-fixed] .wait { top: calc(var(--map) * 1px + 4px); }
+.lower b { font-weight: 850; margin-right: 6px; }
+.lower span { margin-left: 10px; font: 600 14px var(--mono); }
+
+/* ---------------------------------------------------------------- the end and the sources */
+.ending, .sources { position: relative; z-index: 3; background: var(--deep); padding: clamp(56px, 8vw, 110px) var(--edge) 0; }
+.ending > *, .sources > * { max-width: 1080px; margin-inline: auto; }
+.ending h2, .sources h2 { font-size: clamp(30px, 3.6vw, 52px); }
+.lead { margin-top: 14px !important; font-size: 18px; color: var(--soft); }
+.lead::after { content: none; }
+.rooms { position: relative; margin-top: 34px !important; }
+.rooms::before { content: ""; position: absolute; left: 6px; top: 34px; bottom: 34px; width: 2px; background: var(--sun); }
+.rooms li { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 28px; align-items: baseline; padding: 20px 0 20px 40px; }
+.rooms li + li { border-top: 1px solid var(--hair); }
+.rooms li::before { content: ""; position: absolute; left: 0; top: 28px; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 6px var(--deep); }
+.rooms a { font-weight: 700; }
+.rooms .raw { font: 500 14px/1.6 var(--mono); color: var(--quiet); }
+.rooms .plain { font-size: 19px; font-weight: 650; line-height: 1.4; }
+.surprise { margin-top: clamp(56px, 7vw, 92px) !important; padding: clamp(26px, 4vw, 48px); background: var(--navy); border-top: 3px solid var(--blue); }
+.surprise p { max-width: 62ch; margin-top: 16px; font-size: 19px; line-height: 1.6; }
+.surprise .sign { font-weight: 700; }
+.surprise + .lead { margin-top: 40px !important; }
+.onward { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px !important; }
+/* One pixel of overlap, or the picture behind shows through as a hairline on some screens. */
+.sources { margin-top: -1px; padding-bottom: 72px; }
+.sources .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 44px; margin-top: 30px; counter-reset: none; }
+.sources .list li { position: relative; padding-left: 38px; font-size: 15px; line-height: 1.5; scroll-margin-top: 24px; }
+.sources .list li::before { content: attr(value); position: absolute; left: 0; font: 600 14px/1.6 var(--mono); color: var(--quiet); }
+.sources .list li:target { outline: 2px solid var(--sun); outline-offset: 8px; border-radius: 2px; }
+.sources .list a { font-weight: 650; color: var(--text); }
+.sources .list span { color: var(--quiet); }
+.sources .list p { color: var(--soft); font-size: 14.5px; }
+.honest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 44px; margin-top: 48px !important; padding-top: 30px; border-top: 1px solid var(--hair); font-size: 15px; color: var(--soft); }
+.honest h3 { margin-bottom: 8px; color: var(--text); font-size: 17px; }
+.honest li + li { margin-top: 10px; }
+.honest b { color: var(--text); }
+.sources > .fine { margin-top: 40px; }
+
+/* ================================================================ wide screens */
+@media (min-width: 1000px) {
+  .js .desks { position: absolute; z-index: 3; top: 80px; bottom: 104px; right: var(--edge); width: var(--desk); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+  .js .desk { pointer-events: auto; }
+  /* While the lap runs, the picture and the captions tell it. */
+  .words { transition: opacity 0.7s; }
+  [data-driving] .words { opacity: 0; }
+  .tv { left: calc(var(--edge) + var(--words) + 34px); right: calc(var(--edge) + var(--desk) + 34px); top: 86px; bottom: 250px; }
+}
+@media (min-width: 1000px) and (max-height: 830px) {
+  .traces .plot { height: 190px; }
+  .desk-lap .traces .plot { height: 132px; }
+  .mini { height: 76px; }
+  .desk { padding: 12px 16px 14px; }
+  .pane > * + * { margin-top: 9px; }
+  .js .desks { top: 70px; bottom: 96px; }
+}
+@media (min-width: 1000px) and (max-width: 1240px) {
+  :root { --desk: 330px; }
+}
+
+/* Smaller television graphics where the picture is narrow, */
+@media (max-width: 1340px) {
+  .view { --map: 312; }
+  .tv { font-size: 13px; }
+  .tower { width: 136px; }
+  .tower li { height: 21px; gap: 5px; grid-template-columns: 20px 4px 1fr auto; }
+  .tower.tyres-on { width: 156px; }
+  .tower .tyre { width: 14px; height: 14px; border-width: 2.5px; vertical-align: -3px; }
+  .pedals { padding: 6px 9px; gap: 2px 9px; grid-template-columns: auto auto 48px; }
+  .pedals output { font-size: 21px; }
+  .tracker { width: 132px; height: 72px; }
+  .battle { width: 158px; padding: 6px 8px; font-size: 12px; }
+  .battle b { font-size: 15px; }
+  .lower { bottom: 66px; padding: 4px 9px; }
+}
+/* and one above the other where it is narrowest: a tablet on its side. */
+@media (min-width: 1000px) and (max-width: 1170px) {
+  .view { --map: 354; }
+  .tower li:nth-child(n+7) { display: none; }
+  .battle { left: 0; right: auto; top: 140px; }
+  .pedals { bottom: 80px; }
+  .tracker { left: 0; right: auto; }
+  .lower { bottom: 138px; }
+}
+
+/* ================================================================ phones and small tablets */
+@media (max-width: 999.98px) {
+  .js .desks { order: 3; padding: 22px 12px 26px; }
+  /* In lap mode the start button matters more than the text. */
+  .js [data-stage="lap"] .desks { order: 2; padding-top: 14px; padding-bottom: 0; }
+  .js [data-stage="lap"] .words { order: 3; padding-bottom: 26px; }
+  .view { --map: 196; }
+  .tv { inset: 58px 10px 12px; }
+  .tower li:nth-child(n+7) { display: none; }
+  .lower { bottom: 86px; }
+  .view[data-fixed] .lower { left: auto; right: 0; top: 102px; translate: none; max-width: calc(100% - 144px); white-space: normal; }
+  [data-stage="broadcast"] .view[data-fixed] .wait { left: auto; right: 10px; top: 58px; translate: none; max-width: calc(100% - 172px); padding: 4px 9px; font-size: 13px; }
+  .rooms li { grid-template-columns: 1fr; padding-left: 34px; gap: 4px; }
+  .sources .list, .honest { grid-template-columns: 1fr; }
+}
+@media (min-width: 700px) and (max-width: 999.98px) {
+  .js .desks { width: 100%; max-width: 660px; margin-inline: auto; }
+}
+@media (max-width: 999.98px) and (max-height: 560px) and (orientation: landscape) {
+  .js .desks { grid-column: 2; }
+}
+
+/* Without JavaScript the picture is the opening still, and the panels show their text and nothing that needs a script. */
+html:not(.js) .view { display: block; max-width: 720px; margin: 0 auto 36px; }
+html:not(.js) .view > :not(.poster) { display: none !important; }
+html:not(.js) .poster { position: static; }
+html:not(.js) :is(.top nav button, :is(.top, .onward) [data-go], .starts, [data-for="lap"], .tabs, .chips, .segments, .flags, .desk .button, .pane > .switch, .switch i, .traces, .gaps, .stint, .gauges, .slide, .live, .buffer, .feed, .count, .empty, .solo, .verdict, .desk .with, .desk p:has(output), [data-signal-note]) { display: none !important; }
+html:not(.js) .desks { max-width: 720px; margin: 56px auto 0; display: grid; gap: 28px; }
+html:not(.js) .desk::before { content: attr(aria-label); display: block; margin-bottom: 10px; font-size: 24px; font-weight: 800; color: var(--text); }
+html:not(.js) :is(.pane + .pane, .spot + .spot, [data-flag-text] + [data-flag-text]) { margin-top: 20px; }
+html:not(.js) .switch { min-height: 0; padding-top: 8px; color: var(--text); cursor: default; }
+html:not(.js) .switches p { margin: 0; padding: 0; }
+
+/* One stage at a time. */
+.js .word, .js .desk { display: none; }
+.js [data-stage="intro"] .word[data-for="intro"], .js [data-stage="car"] [data-for="car"], .js [data-stage="link"] [data-for="link"], .js [data-stage="wall"] [data-for="wall"],
+.js [data-stage="control"] [data-for="control"], .js [data-stage="broadcast"] [data-for="broadcast"], .js [data-stage="lap"] [data-for="lap"] { display: block; }
+.js [data-stage="intro"] .says, .js [data-stage="intro"] .path { visibility: hidden; }
+.js [data-stage="lap"] .says .who, .js [data-stage="lap"] .says .raw { display: none; }
+.js .desk { animation: arrive 0.45s both; }
+
+@media (forced-colors: active) {
+  .flags [aria-pressed="true"] { forced-color-adjust: none; }
+}

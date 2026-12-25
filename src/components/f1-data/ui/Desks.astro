@@ -1,0 +1,204 @@
+---
+/** The controls that go with each stage. */
+import { broadcastNote, counts, flags, graphics, lap, link, loops, spots, stages, wall, wings } from '../copy';
+import { ROWS } from '../draw';
+import { FIRST_STOP, LAST_STOP, RACE_LAPS, bestPlan } from '../sim/strategy';
+import { corners, track } from '../sim/track';
+import { lapClock, read, timeAtDistance } from '../sim/lap';
+import { Show } from '../sim/show';
+import { cited, sourceList } from '../sources';
+
+const number = (key: string) => sourceList.find(source => source.key === key)!.number;
+const show = new Show();
+/** The chart's numbers as a table, for anyone who would rather read than look. */
+const table = track.cornerAt.map(({ corner, from }) => {
+  const time = timeAtDistance(show.raceLap, from);
+  return { corner, speed: Math.round(read(show.raceLap, 'speed', time)), gear: read(show.raceLap, 'gear', time), throttle: Math.round(read(show.raceLap, 'throttle', time) * 100), brake: Math.round(read(show.raceLap, 'brake', time) * 100) };
+});
+const mb = (size: number) => Array.from({ length: size });
+---
+<div class="desks">
+  <!-- Stage 1 -->
+  <section class="desk" data-for="car" aria-label="Look around the car">
+    <div class="tabs" role="tablist" aria-label="On the car">
+      <button role="tab" id="tab-sensors" aria-controls="pane-sensors" aria-selected="true">Sensors</button>
+      <button role="tab" id="tab-wings" aria-controls="pane-wings" aria-selected="false" tabindex="-1">Wings and battery</button>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-sensors" aria-labelledby="tab-sensors">
+      <div class="chips" role="group" aria-label="Points on the car">
+        {spots.map(spot => <button type="button" data-spot={spot.id} aria-pressed="false">{spot.name}</button>)}
+      </div>
+      <div class="detail" aria-live="polite">
+        <p class="empty" data-spot-empty>Pick a point here or on the car to see what it measures.</p>
+        {spots.map(spot => (
+          <div class="spot" data-spot-detail={spot.id} hidden>
+            <h3>{spot.measures}</h3>
+            <p set:html={cited(spot.text)} />
+            <dl class="live" aria-live="off">
+              {spot.live.map(item => <div><dt>{item.label}</dt><dd><output data-live={item.channel}>0</output>{item.unit && <small>{item.unit}</small>}</dd></div>)}
+            </dl>
+            <p class="fine"><b>How often.</b> <Fragment set:html={cited(spot.rate)} /></p>
+          </div>
+        ))}
+      </div>
+      <div class="count">
+        <h3 id="count-title">How many sensors?</h3>
+        <div class="segments" role="group" aria-labelledby="count-title">
+          {counts.map(item => <button type="button" data-count={item.count} data-who={item.who} data-source={number(item.source)} aria-pressed="false">{item.label}</button>)}
+        </div>
+        <p class="fine" data-count-note aria-live="polite">It depends who you ask. Press a number to light that many up.</p>
+      </div>
+      <button class="switch" type="button" role="switch" aria-checked="false" data-xray><i aria-hidden="true"></i>Look inside the car</button>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-wings" aria-labelledby="tab-wings" hidden>
+      <p set:html={cited(wings.lead)} />
+      <div class="segments two" role="group" aria-label="Wing setting">
+        <button type="button" data-wings="corner" aria-pressed="true">Corner</button>
+        <button type="button" data-wings="straight" aria-pressed="false">Straight</button>
+      </div>
+      <p class="swap" aria-live="polite"><span data-wings-text="corner">{wings.corner}</span><span data-wings-text="straight" hidden>{wings.straight}</span></p>
+      <p class="fine" set:html={cited(wings.energy)} />
+    </div>
+  </section>
+
+  <!-- Stage 2 -->
+  <section class="desk" data-for="link" aria-label="The radio link">
+    <div class="tabs" role="tablist" aria-label="Off the car">
+      <button role="tab" id="tab-signal" aria-controls="pane-signal" aria-selected="true">Signal</button>
+      <button role="tab" id="tab-distance" aria-controls="pane-distance" aria-selected="false" tabindex="-1">Distance</button>
+      <button role="tab" id="tab-volume" aria-controls="pane-volume" aria-selected="false" tabindex="-1">Volume</button>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-signal" aria-labelledby="tab-signal">
+      <p set:html={cited(link.signal)} />
+      <button class="button wide" type="button" data-signal aria-pressed="false" data-words={JSON.stringify({ silent: link.silent, catching: link.catching, well: stages[1].says })}>Cut the signal</button>
+      <dl class="live">
+        <div><dt>Arrived</dt><dd><output data-live="arrived">0</output></dd></div>
+        <div><dt>Waiting in the car</dt><dd><output data-live="held">0</output></dd></div>
+      </dl>
+      <div class="buffer" aria-hidden="true"><i data-buffer></i></div>
+      <p class="fine" data-signal-note aria-live="polite">Packets drawn on this page, 34 a second. The real link is far busier.</p>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-distance" aria-labelledby="tab-distance" hidden>
+      <h3>From the track to the factory</h3>
+      <div class="lanes" data-lanes>
+        {link.lanes.map(lane => <div class="lane" style={`--ms:${lane.ms}`}><span>{lane.from}</span><b>{lane.ms === 400 ? 'close to 400' : lane.ms} ms</b><i><u></u></i></div>)}
+      </div>
+      <button class="button" type="button" data-lanes-again>Send it again</button>
+      <p class="fine" set:html={cited(link.lanesNote)} />
+    </div>
+    <div class="pane" role="tabpanel" id="pane-volume" aria-labelledby="tab-volume" hidden>
+      <div class="volume">
+        <div><h3>By radio, during the lap</h3><p class="squares radio" role="img" aria-label="Six to seven squares, 30 to 35 megabytes">{mb(6).map(() => <i></i>)}<i class="maybe"></i></p></div>
+        <div><h3>By cable, back in the garage</h3><p class="squares cable" role="img" aria-label="Twelve to eighteen squares, two to three times more">{mb(12).map(() => <i></i>)}{mb(6).map(() => <i class="maybe"></i>)}</p></div>
+      </div>
+      <p class="fine" set:html={cited(link.volume)} />
+      <table class="sizes">
+        <caption>{link.weekendsNote}</caption>
+        <tbody>{link.weekends.map(row => <tr><th scope="row">{row.what}<Fragment set:html={cited(`{{${row.source}}}`)} /></th><td>{row.size}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Stage 3 -->
+  <section class="desk" data-for="wall" aria-label="What the engineers see">
+    <div class="segments two place needs-3d" role="group" aria-label="Which room">
+      <button type="button" data-place="wall" aria-pressed="true">Pit wall</button>
+      <button type="button" data-place="factory" aria-pressed="false">Factory</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Pit wall and factory">
+      <button role="tab" id="tab-live" aria-controls="pane-live" aria-selected="true">Live lap</button>
+      <button role="tab" id="tab-call" aria-controls="pane-call" aria-selected="false" tabindex="-1">The tyre call</button>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-live" aria-labelledby="tab-live">
+      <figure class="traces" data-traces="live">
+        <figcaption>Car 66 over one lap. Simulated.</figcaption>
+        <div class="plot" tabindex="0" role="img" aria-label="Speed, throttle, brake and gear over one simulated lap. The dashed yellow line marks the locked tyre before turn 5. Use the left and right arrow keys to read values, or open the table below.">
+          <canvas aria-hidden="true"></canvas>
+          {ROWS.map(row => <p class="row" data-row={row.channel}><i style={`background:${row.colour}`}></i>{row.name} <output>0</output><small>{row.unit}</small></p>)}
+          <span class="lock">Lock-up</span>
+          <div class="read" hidden></div>
+        </div>
+        <ol class="turns" aria-hidden="true">{track.cornerAt.map(({ corner, from, to }) => <li style={`left:${(from + to) / 2 / track.length * 100}%`}>{corner.number}</li>)}</ol>
+      </figure>
+      <div class="gauges">
+        <div class="tyres" role="img" aria-label="Grip left in each tyre">
+          {(['FL', 'FR', 'RL', 'RR'] as const).map(name => <p data-grip={name}><i><u></u></i><span>{name}</span> <output>100</output></p>)}
+        </div>
+        <div class="battery"><p>Battery <output data-live="battery">0</output><small>MJ</small></p><i><u data-battery></u></i><p class="flow" data-flow>Holding</p></div>
+      </div>
+      <div class="with">
+        <p class="fine">Tyres, % grip left. Lap <output data-live="lapNumber">10</output> of {RACE_LAPS}.</p>
+        <div class="segments small" role="group" aria-label="Speed of time"><button type="button" data-pace="1" aria-pressed="true">1x</button><button type="button" data-pace="10" aria-pressed="false">10x</button></div>
+      </div>
+      <details class="table"><summary>The simulated lap as a table</summary>
+        <table><thead><tr><th scope="col">Turn</th><th scope="col">km/h</th><th scope="col">Throttle</th><th scope="col">Brake</th><th scope="col">Gear</th></tr></thead>
+          <tbody>{table.map(row => <tr><th scope="row">{row.corner.number} {row.corner.name}</th><td>{row.speed}</td><td>{row.throttle}%</td><td>{row.brake}%</td><td>{row.gear}</td></tr>)}</tbody></table>
+      </details>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-call" aria-labelledby="tab-call" hidden>
+      <p set:html={cited(wall.tyreCall)} />
+      <label class="slide"><span>Change tyres at the end of lap <output data-stop>12</output></span>
+        <input type="range" min={FIRST_STOP} max={LAST_STOP} value="12" step="1" data-stop-input /></label>
+      <figure class="stint"><figcaption>Lap time, lap by lap. Lower is quicker.</figcaption><div class="plot"><canvas aria-hidden="true"></canvas><p class="key medium"><i></i>Medium</p><p class="key hard"><i></i>Hard</p></div></figure>
+      <p class="verdict" data-verdict data-best={bestPlan.stop} aria-live="polite"></p>
+      <p class="fine">{wall.invented}</p>
+    </div>
+  </section>
+
+  <!-- Stage 4 -->
+  <section class="desk" data-for="control" aria-label="Race control">
+    <div class="tabs" role="tablist" aria-label="Race control">
+      <button role="tab" id="tab-flags" aria-controls="pane-flags" aria-selected="true">Flags</button>
+      <button role="tab" id="tab-loops" aria-controls="pane-loops" aria-selected="false" tabindex="-1">Timing loops</button>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-flags" aria-labelledby="tab-flags">
+      <div class="flags" role="group" aria-label="Choose what race control does">
+        {flags.map(flag => <button type="button" data-flag={flag.id} data-raw={flag.raw ?? stages[3].says.raw} data-plain={flag.plain ?? stages[3].says.plain} aria-pressed={flag.id === 'green' ? 'true' : 'false'}><i aria-hidden="true"></i>{flag.short}</button>)}
+      </div>
+      <div class="detail" aria-live="polite">{flags.map(flag => <div data-flag-text={flag.id} hidden={flag.id !== 'green'}><h3>{flag.name}</h3><p set:html={cited(flag.text)} /></div>)}</div>
+      <figure class="gaps"><figcaption>Seconds behind the leader. Simulated.</figcaption><div class="plot"><canvas aria-hidden="true"></canvas></div>
+        <p class="with"><span>First to last</span> <b><output data-live="spread">0</output> s</b></p></figure>
+      <p class="fine">Time on the map runs <output data-live="timeLapse">3</output> times faster than real life.</p>
+    </div>
+    <div class="pane" role="tabpanel" id="pane-loops" aria-labelledby="tab-loops" hidden>
+      <p set:html={cited(loops.text)} />
+      <table class="feed"><caption>Latest crossings, simulated</caption><thead><tr><th scope="col">Loop</th><th scope="col">Car</th><th scope="col">Behind the car ahead</th></tr></thead><tbody data-feed></tbody></table>
+      <p class="fine" set:html={cited(loops.people)} />
+    </div>
+  </section>
+
+  <!-- Stage 5 -->
+  <section class="desk" data-for="broadcast" aria-label="Broadcast graphics">
+    <h3 class="solo">Build the graphic</h3>
+    <ul class="switches">
+      {graphics.map(item => <li><button class="switch" type="button" role="switch" aria-checked={item.id === 'tower' ? 'true' : 'false'} data-graphic={item.id}><i aria-hidden="true"></i>{item.name}</button><p set:html={cited(item.text)} /></li>)}
+    </ul>
+    <p class="fine" set:html={cited(broadcastNote)} />
+  </section>
+
+  <!-- Lap mode -->
+  <section class="desk desk-lap" data-for="lap" aria-label="Simulated lap">
+    <p class="clock"><output data-live="lapTime" aria-live="off">0.000</output></p>
+    <ol class="sectors">{[1, 2, 3].map(i => <li data-sector={i}><span>Sector {i}</span><output>--.---</output></li>)}</ol>
+    <div class="with">
+      <button class="button main" type="button" data-run>Start the lap</button>
+      <div class="segments small" role="group" aria-label="Playback speed"><button type="button" data-rate="1" aria-pressed="true">1x</button><button type="button" data-rate="2" aria-pressed="false">2x</button></div>
+    </div>
+    <div class="segments needs-3d" role="group" aria-label="Camera">
+      {[['auto', 'TV cut'], ['chase', 'Chase'], ['onboard', 'Onboard'], ['map', 'From above']].map(([id, name]) => <button type="button" data-camera={id} aria-pressed={id === 'auto' ? 'true' : 'false'}>{name}</button>)}
+    </div>
+    <figure class="traces" data-traces="lap">
+      <figcaption>{lap.label}</figcaption>
+      <div class="plot" tabindex="0" role="img" aria-label="Speed, throttle, brake and gear, drawn as the simulated lap runs.">
+        <canvas aria-hidden="true"></canvas>
+        {ROWS.map(row => <p class="row" data-row={row.channel}><i style={`background:${row.colour}`}></i>{row.name} <output>0</output><small>{row.unit}</small></p>)}
+        <span class="lock">Lock-up</span>
+        <div class="read" hidden></div>
+      </div>
+      <ol class="turns" aria-hidden="true">{track.cornerAt.map(({ corner, from, to }) => <li style={`left:${(from + to) / 2 / track.length * 100}%`}>{corner.number}</li>)}</ol>
+    </figure>
+    <canvas class="mini" data-mini aria-hidden="true"></canvas>
+    <p class="fine result" data-result hidden>{lapClock(show.pushLap.time)} at an average of {Math.round(track.length / show.pushLap.time * 3.6)} km/h, with a top speed of {Math.round(show.pushLap.topSpeed)}. All of it made up.</p>
+  </section>
+</div>
+<p class="unseen">The nine corners are {corners.map(corner => corner.name).join(', ')}.</p>

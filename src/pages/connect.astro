@@ -1,121 +1,97 @@
 ---
+import { getCollection, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Postcard from '@/components/connect/Postcard.astro';
+
+const entries: CollectionEntry<'field-notes'>[] = await getCollection('field-notes');
+const notes = entries
+  .filter((note) => !note.data.draft)
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .map((note) => ({ slug: note.slug, title: note.data.title }));
 ---
 
 <BaseLayout
   title="Connect"
-  description="How to reach C M Nafi: email, LinkedIn, X and GitHub."
+  description="Write C M Nafi a postcard, or reach him by email, LinkedIn, X or GitHub."
   canonical="/connect"
 >
-  <div class="connect-viewport">
-    <div class="comms-panel">
+  <div class="connect">
+    <div class="intro">
       <h1>Say hello.</h1>
       <p>
-        Email is the best way to reach me. If something here was useful, or wrong, I'd like to hear about it.
-        A question about a Field Note or a cricket match is welcome too.
+        Email is the best way to reach me, so this is a postcard that turns into one. Pick a stamp, turn the card over,
+        and write. It opens in your own email, ready to send.
       </p>
+      <p>
+        If something here was useful, or wrong, I'd like to hear about it. A question about a Field Note or a cricket
+        match is welcome too.
+      </p>
+    </div>
 
-      <div class="comms-grid">
-        <a href="mailto:nafi@cmnafi.com" class="comms-link">
-          <span class="c-label">Email</span>
-          <span class="c-val">nafi@cmnafi.com</span>
-        </a>
-        <a href="https://www.linkedin.com/in/cm-nafi/" target="_blank" rel="noopener" class="comms-link">
-          <span class="c-label">LinkedIn</span>
-          <span class="c-val">/in/cm-nafi</span>
-        </a>
-        <a href="https://x.com/naficm01" target="_blank" rel="noopener" class="comms-link">
-          <span class="c-label">X</span>
-          <span class="c-val">@naficm01</span>
-        </a>
-        <a href="https://github.com/CMNafi" target="_blank" rel="noopener" class="comms-link">
-          <span class="c-label">GitHub</span>
-          <span class="c-val">CMNafi</span>
-        </a>
-      </div>
+    <div class="card-area"><Postcard notes={notes} /></div>
 
-      <p class="comms-foot">Living in Land O' Lakes, Florida, working remotely.</p>
+    <div class="direct">
+      <h2>Or go direct</h2>
+      <ul>
+        <li>
+          <a href="mailto:nafi@cmnafi.com"><span class="where">Email</span><span class="who">nafi@cmnafi.com</span></a>
+          <button type="button" data-copy-email aria-label="Copy email address" aria-live="polite">Copy</button>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/cm-nafi/" target="_blank" rel="noopener"><span class="where">LinkedIn</span><span class="who">/in/cm-nafi</span></a>
+        </li>
+        <li>
+          <a href="https://x.com/naficm01" target="_blank" rel="noopener"><span class="where">X</span><span class="who">@naficm01</span></a>
+        </li>
+        <li>
+          <a href="https://github.com/CMNafi" target="_blank" rel="noopener"><span class="where">GitHub</span><span class="who">CMNafi</span></a>
+        </li>
+      </ul>
+      <p class="place">Living in Land O' Lakes, Florida, working remotely. <span data-clock></span></p>
     </div>
   </div>
 </BaseLayout>
 
 <style>
-  .connect-viewport {
-    min-height: 80vh;
-    background: var(--paddock-black);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 2rem 1rem;
+  .connect {
+    display: grid;
+    grid-template-columns: minmax(0, 19.5rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    width: min(calc(100% - 2rem), var(--max-width));
+    margin-inline: auto;
+    padding: clamp(2rem, 5vh, 3.5rem) 0 2rem;
   }
+  .intro { grid-area: 1 / 1; }
+  .direct { grid-area: 2 / 1; }
+  .card-area { grid-area: 1 / 2 / 3 / 3; min-width: 0; }
 
-  .comms-panel {
-    max-width: 640px;
-    width: 100%;
-  }
-
-  .comms-panel h1 {
+  h1 {
+    margin: 0 0 1.4rem;
     font-family: var(--font-display);
     font-weight: 300;
-    font-size: clamp(3rem, 8vw, 5rem);
+    font-size: clamp(3.2rem, 5.2vw, 4.4rem);
+    line-height: 0.95;
     letter-spacing: -0.04em;
-    line-height: 1;
-    color: var(--pitlane-white);
-    margin: 0 0 1.5rem;
+    color: var(--ink-primary);
   }
+  .intro p { margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.6; color: var(--ink-secondary); }
 
-  .comms-panel p {
-    font-family: var(--font-body);
-    font-size: 1.15rem;
-    color: var(--ink-secondary);
-    margin-bottom: 3rem;
-    line-height: 1.6;
-  }
+  .direct { padding-top: 1.4rem; }
+  h2 { margin: 0 0 0.5rem; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; color: var(--ink-primary); }
+  ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--surface-line); }
+  li { display: flex; align-items: center; gap: 0.75rem; border-bottom: 1px solid var(--surface-line); }
+  li a { flex: 1; min-width: 0; display: flex; gap: 0.75rem; align-items: baseline; padding: 0.7rem 0; }
+  .where { flex: 0 0 4.6rem; font-size: 0.95rem; color: var(--ink-secondary); }
+  .who { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink-primary); transition: color var(--dur-fast); }
+  li a:hover .who { color: var(--accent); }
+  li button { padding: 0.5rem 0; border: 0; background: none; font-family: var(--font-body); font-size: 0.95rem; color: var(--accent); }
+  li button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .place { margin: 1.1rem 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--ink-secondary); }
 
-  .comms-grid {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--surface-line);
-  }
-
-  .comms-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--surface-line);
-    text-decoration: none;
-    transition: color var(--dur-fast);
-  }
-
-  .comms-link:hover .c-val { color: var(--accent); }
-
-  .c-label {
-    font-family: var(--font-mono);
-    color: var(--ink-secondary);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .c-val {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    color: var(--pitlane-white);
-    transition: color var(--dur-fast);
-  }
-
-  .comms-panel .comms-foot {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-tertiary);
-    margin: 2rem 0 0;
-  }
-
-  @media (max-width: 600px) {
-    .comms-link { flex-direction: column; gap: 0.35rem; }
+  @media (max-width: 980px) {
+    .connect { display: flex; flex-direction: column; gap: 1.6rem; padding-top: 1.75rem; }
+    .intro p { max-width: 38rem; }
+    .direct { padding-top: 0.5rem; }
   }
 </style>

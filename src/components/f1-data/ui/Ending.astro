@@ -1,0 +1,35 @@
+---
+/** The end of the story, then the sources. */
+import { onward, recap, stages, surprise } from '../copy';
+import { estimates, notFound, sourceList } from '../sources';
+---
+<section class="ending" id="recap" aria-labelledby="recap-title">
+  <h2 id="recap-title" tabindex="-1">{recap.title}</h2>
+  <p class="lead">{recap.text}</p>
+  <ol class="rooms">
+    {stages.map(stage => <li><a href={`#${stage.hash}`} data-go={stage.id}>{stage.says.who}</a><p class="raw">{stage.says.raw}</p><p class="plain">{stage.says.plain}</p></li>)}
+  </ol>
+  <div class="surprise">
+    <h2>{surprise.title}</h2>
+    {surprise.text.map(text => <p>{text}</p>)}
+    <p class="sign">Nafi</p>
+  </div>
+  <p class="lead">{onward.text}</p>
+  <p class="onward"><a class="button main" href="/explore/#stop-play" data-astro-reload>{onward.circuit}</a><a class="button" href="#lap" data-go="lap">{onward.lap}</a><a class="button" href="/play/f1/">{onward.back}</a></p>
+</section>
+
+<footer class="sources" id="sources" aria-labelledby="sources-title">
+  <h2 id="sources-title" tabindex="-1">Sources</h2>
+  <p class="lead">I am still learning this, so here is where every number came from. If I got something wrong, <a href="/connect/">please tell me</a>.</p>
+  <ol class="list">
+    {sourceList.map(source => (
+      <li id={`source-${source.number}`} value={source.number}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> <span>{source.who}. {source.when}.</span> <p>{source.used}</p></li>
+    ))}
+  </ol>
+  <div class="honest">
+    <div><h3>My own sums</h3><ul>{estimates.map(item => <li><b>{item.claim}.</b> {item.how} An estimate.</li>)}</ul></div>
+    <div><h3>What I could not find</h3><ul>{notFound.map(item => <li>{item}</li>)}</ul></div>
+    <div><h3>What I made up</h3><ul><li>The car, its driver and all twelve entries. Ours is number 66, for the 66 kilometres from Dinajpur to Rangpur. The rest were picked so they are not anyone’s real car.</li><li>The circuit. It is the lap from <a href="/explore/" data-astro-reload>my own map of this site</a>, with corners named after chapters of <a href="/story/">my story</a>.</li><li>Every moving value, from a small physics model that runs on your device. Nothing is downloaded and nothing is sent.</li></ul></div>
+  </div>
+  <p class="fine">This is a personal project. It is not connected to Formula 1, the FIA or any team, and their names belong to them.</p>
+</footer>

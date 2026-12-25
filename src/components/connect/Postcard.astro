@@ -1,0 +1,381 @@
+---
+import LakeScene from './LakeScene.astro';
+import StampArt from './StampArt.astro';
+import { topics } from './topics';
+
+interface Props {
+  notes: { slug: string; title: string }[];
+}
+
+const { notes } = Astro.props;
+---
+
+<section class="desk" aria-label="Write Nafi a postcard" data-postcard hidden>
+  <div class="card-stage" data-stage>
+    <div class="card" data-card>
+      <div class="face front" data-front>
+        <div class="picture">
+          <LakeScene />
+          <p class="greeting"><span>Greetings from</span>Land O' Lakes</p>
+          <button type="button" class="turn" data-turn>Turn it over and write</button>
+        </div>
+        <p class="caption"><span data-card-time></span> in Land O' Lakes, Florida. The sun here keeps time with the real one.</p>
+      </div>
+
+      <div class="face back" data-back inert>
+        <div class="letter">
+          <label class="salute" for="pc-message">Hi Nafi,</label>
+          <div class="writing">
+            <textarea id="pc-message" data-message maxlength="1200" placeholder="Write here"></textarea>
+            <div class="starters" data-starters role="group" aria-label="Ways to start"></div>
+          </div>
+          <div class="signoff">
+            <label for="pc-name">From</label>
+            <input id="pc-name" data-name type="text" maxlength="60" autocomplete="name" placeholder="your name" />
+          </div>
+        </div>
+
+        <div class="address">
+          <div class="slot" data-slot>
+            <span class="slot-hint">Stamp goes here</span>
+            <span class="slot-stamp" data-slot-stamp></span>
+            <svg class="postmark" viewBox="0 0 190 100" aria-hidden="true" focusable="false">
+              <defs><path id="pc-ring" d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1-68 0" /></defs>
+              <circle cx="50" cy="50" r="46" />
+              <circle cx="50" cy="50" r="28" />
+              <text class="ring"><textPath href="#pc-ring" textLength="206">SAY HELLO · CMNAFI.COM ·</textPath></text>
+              <text class="date" x="50" y="48" data-mark-day></text>
+              <text class="date" x="50" y="61" data-mark-time></text>
+              <path d="M98 26q11-8 22 0t22 0 22 0 22 0M100 42q11-8 22 0t22 0 22 0 22 0M100 58q11-8 22 0t22 0 22 0 22 0M98 74q11-8 22 0t22 0 22 0 22 0" />
+            </svg>
+          </div>
+          <div class="lines">
+            <p>C M Nafi</p>
+            <p>nafi@cmnafi.com</p>
+            <p>Land O' Lakes, Florida</p>
+          </div>
+          <div class="about">
+            <span class="about-label" id="pc-about">About</span>
+            <span class="about-text" data-subject></span>
+            <select data-note aria-labelledby="pc-about" hidden>
+              <option value="">Which note?</option>
+              {notes.map((note) => <option value={note.slug}>{note.title}</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <fieldset class="tray">
+    <legend>Pick a stamp. What's on your mind?</legend>
+    <div class="stamps">
+      {topics.map((topic) => (
+        <label class="choice" data-choice={topic.id}>
+          <input
+            type="radio"
+            name="pc-topic"
+            value={topic.id}
+            data-subject={topic.subject}
+            data-starters={JSON.stringify(topic.starters)}
+          />
+          <span class="lift"><span class="stamp" data-stamp><StampArt id={topic.id} /></span></span>
+          <span class="choice-label">{topic.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="post" data-post hidden>
+    <a class="send" href="mailto:nafi@cmnafi.com" data-send="mail">Open in your email</a>
+    <a class="alt" href="https://mail.google.com/mail/?view=cm&fs=1&to=nafi%40cmnafi.com" target="_blank" rel="noopener noreferrer" data-send="gmail">Open in Gmail</a>
+    <button class="alt" type="button" data-copy>Copy the note</button>
+    <button class="alt flip-back" type="button" data-turn-back>See the picture</button>
+  </div>
+  <p class="status" role="status" data-status></p>
+</section>
+
+<script>
+  import { initPostcard } from './postcard';
+  initPostcard();
+</script>
+
+<style>
+  .desk {
+    /* Paper stays paper: the shared --bg-canvas token flips with the homepage theme. */
+    --paper: #faf6ee;
+    --pen: #26211c;
+    --pen-soft: #6b6156;
+    --rule: #ddd3c2;
+    --mark: #2b3f66;
+    --line: 34px;
+    min-width: 0;
+  }
+  .desk[hidden], .post[hidden], select[hidden] { display: none; }
+
+  /* The card */
+  .card-stage { perspective: 1900px; scroll-margin-top: 6rem; }
+  .card {
+    position: relative;
+    display: grid;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 700ms var(--ease-instrument);
+  }
+  .card.is-back { transform: rotateY(180deg); }
+  .card.no-motion { transition: none; }
+  .face {
+    grid-area: 1 / 1;
+    min-width: 0;
+    min-height: clamp(26rem, min(41vw, 50svh), 31.5rem);
+    background: var(--paper);
+    color: var(--pen);
+    border-radius: 3px;
+    box-shadow: 0 1px 0 #fff8 inset, 0 28px 60px -18px rgba(0, 0, 0, 0.75);
+    backface-visibility: hidden;
+  }
+  .front { display: flex; flex-direction: column; padding: 14px 14px 0; }
+  .back { transform: rotateY(180deg); }
+
+  .picture { position: relative; flex: 1; overflow: hidden; min-height: 0; background: var(--sky-mid); }
+  .picture > :global(.lake) { position: absolute; inset: 0; }
+  .greeting {
+    position: absolute;
+    top: clamp(1.1rem, 3vw, 2rem);
+    left: clamp(1.1rem, 3vw, 2.1rem);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6.2vw, 5rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: #fff8ea;
+    text-shadow: 0 1px 18px rgba(10, 25, 35, 0.35);
+    pointer-events: none;
+  }
+  .greeting span {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    font-style: italic;
+    letter-spacing: 0;
+  }
+  .turn {
+    position: absolute;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    padding: 0.8rem 1.15rem;
+    border: 0;
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--pen);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  /* The whole picture turns over, not just the button */
+  .turn::before { content: ''; position: absolute; inset: -100rem; }
+  .turn::after { content: ''; position: absolute; inset: 0; border-radius: 2px; transition: box-shadow var(--dur-fast); }
+  .front:hover .turn::after { box-shadow: 0 0 0 3px rgba(255, 248, 234, 0.45); }
+  .caption { margin: 0; padding: 0.7rem 0.1rem 0.75rem; font-size: 0.9rem; line-height: 1.35; color: var(--pen-soft); }
+
+  /* The writing side */
+  .back {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    padding: clamp(1.2rem, 2.4vw, 1.9rem) 0;
+  }
+  .letter {
+    display: flex;
+    flex-direction: column;
+    padding: 0 clamp(1.1rem, 2.4vw, 1.9rem);
+    border-right: 1px solid var(--rule);
+  }
+  .salute, .writing textarea, .starters button, .signoff {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: var(--line);
+  }
+  .salute { font-style: italic; }
+  .writing { position: relative; flex: 1; display: flex; min-height: calc(var(--line) * 6); }
+  .writing textarea {
+    flex: 1;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    resize: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--pen);
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line)) local;
+  }
+  .writing textarea::placeholder { color: var(--pen-soft); opacity: 1; }
+  .writing textarea:focus-visible { outline: none; }
+  .writing:focus-within { box-shadow: -10px 0 0 -8px var(--mark); }
+  .starters { position: absolute; top: calc(var(--line) * 2); left: 0; right: 0; display: grid; justify-items: start; pointer-events: none; }
+  .starters[hidden] { display: none; }
+  .starters button {
+    pointer-events: auto;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mark);
+    font-style: italic;
+    text-align: left;
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 5px;
+  }
+  .starters button:hover { text-decoration-style: solid; }
+  .signoff { display: flex; gap: 0.5rem; align-items: baseline; margin-top: 0.7rem; }
+  .signoff label { font-style: italic; }
+  .signoff input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: none;
+    color: var(--pen);
+    font: inherit;
+  }
+  .signoff input::placeholder { color: var(--pen-soft); opacity: 1; }
+
+  .address { display: flex; flex-direction: column; padding: 0 clamp(1.1rem, 2.4vw, 1.9rem); min-width: 0; }
+  .slot { position: relative; align-self: flex-end; width: 80px; height: 96px; }
+  .slot-hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    border: 1px dashed #b5a893;
+    color: var(--pen-soft);
+    font-size: 0.8rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .slot.is-target .slot-hint { border: 2px solid var(--mark); color: var(--mark); }
+  .slot:has(.slot-stamp > *):not(.is-target) .slot-hint { visibility: hidden; }
+  .slot-stamp { position: absolute; inset: 0; transform: rotate(1.5deg); filter: drop-shadow(0 1px 2px rgba(60, 45, 25, 0.5)); }
+  .slot-stamp :global(.stamp) { width: 80px; height: 96px; }
+
+  .postmark {
+    position: absolute;
+    top: 26px;
+    right: 22px;
+    width: 176px;
+    height: auto;
+    overflow: visible;
+    color: var(--mark);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(-9deg);
+    mix-blend-mode: multiply;
+  }
+  .postmark text { fill: currentColor; stroke: none; font-family: var(--font-mono); font-weight: 700; }
+  .postmark .ring { font-size: 10px; }
+  .postmark .date { font-size: 10.5px; text-anchor: middle; }
+  .slot.is-marked .postmark { opacity: 0.88; }
+
+  .lines { margin-top: auto; padding-top: 1.4rem; }
+  .lines p {
+    margin: 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    line-height: var(--line);
+    overflow-wrap: anywhere;
+  }
+  .about { margin-top: 1rem; min-height: 3.6rem; font-size: 0.95rem; line-height: 1.4; }
+  .about-label { display: block; color: var(--pen-soft); }
+  .about select {
+    width: 100%;
+    margin-top: 0.15rem;
+    padding: 0.4rem 0.3rem;
+    border: 1px solid #b5a893;
+    border-radius: 2px;
+    background: #fffdf8;
+    color: var(--pen);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    text-overflow: ellipsis;
+  }
+  .face :focus-visible, .signoff input:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+
+  /* Stamps */
+  .tray { margin: 1.6rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .tray legend { padding: 0; margin-bottom: 0.9rem; font-size: 1.05rem; color: var(--ink-primary); }
+  .stamps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem 0.5rem; }
+  .choice { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.6rem; cursor: pointer; user-select: none; }
+  .choice input { position: absolute; width: 64px; height: 80px; margin: 0; opacity: 0; cursor: pointer; }
+  .lift { display: block; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, 0.5)); transition: transform var(--dur-base) var(--ease-instrument), opacity var(--dur-fast); }
+  .choice:nth-child(odd) .lift { transform: rotate(-2deg); }
+  .choice:nth-child(even) .lift { transform: rotate(1.6deg); }
+  .choice:hover .lift { transform: translateY(-6px); }
+  .choice input:checked ~ .lift { opacity: 0.28; transform: none; }
+  .choice input:focus-visible ~ .lift { outline: 2px solid var(--accent); outline-offset: 5px; }
+  .choice-label { font-size: 0.92rem; line-height: 1.25; text-align: center; color: var(--ink-secondary); transition: color var(--dur-fast); }
+  .choice:hover .choice-label, .choice input:checked ~ .choice-label { color: var(--ink-primary); }
+  .stamp {
+    display: block;
+    width: 64px;
+    height: 80px;
+    padding: 6px;
+    background: #fffaf0;
+    mask:
+      linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+      radial-gradient(circle at center, #0000 2.5px, #000 2.9px) -4px -4px / 8px 8px;
+  }
+  .stamp :global(svg) { display: block; width: 100%; height: 100%; }
+  .stamp :global(svg) { pointer-events: none; }
+  :global(.pc-flying) { position: fixed; z-index: 60; margin: 0; pointer-events: none; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.45)); }
+
+  /* Posting it */
+  .post { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.4rem; }
+  .send {
+    padding: 0.85rem 1.35rem;
+    border-radius: 2px;
+    background: var(--accent);
+    color: #10201a;
+    font-weight: 600;
+    font-size: 1.05rem;
+    transition: background var(--dur-fast);
+  }
+  .send:hover { background: #98e2b6; }
+  .alt {
+    padding: 0.6rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    text-decoration: underline 1px var(--ink-tertiary);
+    text-underline-offset: 5px;
+  }
+  .alt:hover { text-decoration-color: var(--accent); }
+  .flip-back { margin-left: auto; }
+  .status { min-height: 1.5em; margin: 0.9rem 0 0; color: var(--ink-secondary); line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .card-stage { scroll-margin-top: 1rem; }
+    .face { min-height: 33rem; }
+    .front { padding: 10px 10px 0; }
+    .back { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .address { order: -1; display: grid; grid-template-columns: minmax(0, 1fr) 80px; column-gap: 1rem; padding-bottom: 1rem; }
+    .slot { grid-column: 2; grid-row: 1; }
+    .lines { grid-column: 1; grid-row: 1; margin: 0; padding: 0; }
+    .about { grid-column: 1 / -1; min-height: 0; margin-top: 0.8rem; }
+    .letter { border-right: 0; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+    .stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem 0.5rem; }
+    .send { width: 100%; text-align: center; }
+    .flip-back { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .lift { transition: none; }
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+// The picture side of the postcard. Colours and the sun's position come from
+// CSS variables that postcard.ts sets from the real solar elevation.
+let seed = 41;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const between = (min: number, max: number) => min + rand() * (max - min);
+const n = (value: number) => value.toFixed(1);
+
+const HORIZON = 380;
+
+const stars = Array.from({ length: 70 }, () => ({
+  x: between(0, 900),
+  y: between(0, 300),
+  r: between(0.6, 1.7),
+  o: between(0.35, 1)
+}));
+
+// Far shore: a low, uneven line of trees
+let shore = `M-40 ${HORIZON + 2}`;
+for (let x = -40; x <= 940; x += 11) {
+  const swell = 13 + 9 * Math.sin(x / 95) + 6 * Math.sin(x / 37 + 1);
+  shore += `L${x} ${n(HORIZON - Math.max(4, swell + between(-4, 5)))}`;
+}
+shore += `L940 ${HORIZON + 2}Z`;
+
+// Cabbage palms, the state tree
+const palm = (x: number, base: number, height: number, lean: number, size: number) => {
+  const topX = x + lean;
+  const topY = base - height;
+  const fronds = Array.from({ length: 17 }, (_, i) => {
+    const angle = Math.PI * (1.18 - (i / 16) * 1.36) + between(-0.06, 0.06);
+    const reach = size * between(0.82, 1.08);
+    const endX = topX + Math.cos(angle) * reach;
+    const endY = topY - Math.sin(angle) * reach * 0.72 + size * 0.34;
+    const midX = topX + Math.cos(angle) * reach * 0.58;
+    const midY = topY - Math.sin(angle) * reach * 0.98 - size * 0.06;
+    return `M${n(topX)} ${n(topY)}Q${n(midX)} ${n(midY)} ${n(endX)} ${n(endY)}Q${n(midX)} ${n(midY + size * 0.2)} ${n(topX)} ${n(topY)}Z`;
+  }).join('');
+  const w = size * 0.075;
+  const trunk = `M${n(x - w * 1.35)} ${base}Q${n(x + lean * 0.15 - w)} ${n(base - height * 0.55)} ${n(topX - w)} ${n(topY)}L${n(topX + w)} ${n(topY)}Q${n(x + lean * 0.15 + w)} ${n(base - height * 0.55)} ${n(x + w * 1.35)} ${base}Z`;
+  return trunk + fronds;
+};
+
+const midPalms = [palm(655, 392, 84, 8, 34), palm(690, 394, 112, -6, 40), palm(728, 394, 70, 7, 30)].join('');
+const nearPalms = [palm(812, 640, 420, -34, 118), palm(880, 640, 300, 16, 100)].join('');
+
+const reeds = Array.from({ length: 58 }, () => {
+  const x = between(-20, 330);
+  const height = between(50, 150) * (1 - Math.max(0, x) / 480);
+  const lean = between(-16, 26);
+  return `M${n(x)} 615Q${n(x + lean * 0.2)} ${n(615 - height * 0.6)} ${n(x + lean)} ${n(615 - height)}`;
+}).join('');
+
+const glints = Array.from({ length: 17 }, (_, i) => ({
+  y: HORIZON + 9 + i * 12.5,
+  w: between(16, 36) + i * 3.2,
+  dx: between(-9, 9),
+  delay: between(-4, 0)
+}));
+---
+
+<svg class="lake" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" data-lake>
+  <defs>
+    <linearGradient id="lake-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="sky-top" />
+      <stop offset="0.58" class="sky-mid" />
+      <stop offset="1" class="sky-low" />
+    </linearGradient>
+    <linearGradient id="lake-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="sky-low" />
+      <stop offset="0.34" class="sky-mid" />
+      <stop offset="1" class="sky-top" />
+    </linearGradient>
+    <radialGradient id="lake-glow">
+      <stop offset="0" stop-color="#fff0c9" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="lake-above"><rect x="-40" y="-40" width="980" height={HORIZON + 40} /></clipPath>
+  </defs>
+
+  <rect x="-40" y="-40" width="980" height={HORIZON + 42} fill="url(#lake-sky)" />
+  <g class="stars">
+    {stars.map((star) => <circle cx={n(star.x)} cy={n(star.y)} r={n(star.r)} opacity={n(star.o)} />)}
+  </g>
+  <g clip-path="url(#lake-above)">
+    <g class="sun">
+      <circle r="150" fill="url(#lake-glow)" />
+      <circle r="31" fill="#fff3d6" />
+    </g>
+  </g>
+  <g class="layer layer--far"><path class="shore" d={shore} /></g>
+
+  <rect x="-40" y={HORIZON} width="980" height="260" fill="url(#lake-water)" />
+  <rect x="-40" y={HORIZON} width="980" height="260" fill="#06131c" opacity="0.2" />
+  <g class="glints">
+    {glints.map((glint) => (
+      <rect
+        x={n(glint.dx - glint.w / 2)}
+        y={n(glint.y)}
+        width={n(glint.w)}
+        height="2.6"
+        rx="1.3"
+        style={`animation-delay:${n(glint.delay)}s`}
+      />
+    ))}
+  </g>
+  <g data-ripples></g>
+
+  <g class="layer layer--mid">
+    <path class="land" d="M590 398Q640 383 710 385T945 376V404Q760 410 590 398Z" />
+    <path class="land" d={midPalms} />
+  </g>
+  <g class="layer layer--near">
+    <path class="near" d={nearPalms} />
+    <path class="near" d="M640 640Q760 560 960 548V640Z" />
+    <path class="reeds" d={reeds} />
+    <path class="near" d="M-40 640V588Q120 580 350 640Z" />
+    {/* A heron, standing in the shallows */}
+    <g transform="translate(372 402)">
+      <path class="near" d="M4 98C18 74 44 62 66 66c5-16-9-26-9-43C57 10 66 3 76 5c5 1 7 3 9 6l31 7-31 0c-6 1-10-2-14 1-7 6 8 24 7 42-1 22-20 35-42 36-13 1-22 1-32 1Z" />
+      <path class="legs" d="M44 96l3 32-4 34M55 92l5 35 0 34" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .lake { display: block; width: 100%; height: 100%; }
+  .sky-top { stop-color: var(--sky-top); }
+  .sky-mid { stop-color: var(--sky-mid); }
+  .sky-low { stop-color: var(--sky-low); }
+  .stars { fill: #fdf6e3; opacity: var(--stars, 0); }
+  .sun { transform: translate(var(--sun-x, 450px), var(--sun-y, 200px)); }
+  .shore { fill: var(--land); opacity: 0.72; }
+  .land { fill: var(--land); opacity: 0.9; }
+  .near { fill: var(--land-near); }
+  .reeds { fill: none; stroke: var(--land-near); stroke-width: 3; stroke-linecap: round; }
+  .legs { fill: none; stroke: var(--land-near); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .layer { transition: transform 500ms var(--ease-instrument); }
+  .layer--far { transform: translateX(calc(var(--px, 0) * -4px)); }
+  .layer--mid { transform: translateX(calc(var(--px, 0) * -10px)); }
+  .layer--near { transform: translate(calc(var(--px, 0) * -24px), calc(var(--py, 0) * -8px)); }
+
+  .glints { fill: #fff0cd; opacity: var(--glint, 0); transform: translateX(var(--sun-x, 450px)); }
+  .glints rect { transform-box: fill-box; transform-origin: center; animation: glint 4s ease-in-out infinite alternate; }
+  @keyframes glint {
+    from { transform: scaleX(0.55); opacity: 0.35; }
+    to { transform: scaleX(1.1); opacity: 0.95; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glints rect { animation: none; }
+    .layer { transition: none; transform: none; }
+  }
+</style>

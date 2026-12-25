@@ -1,0 +1,23 @@
+---
+/** The subtitles, and the path along the bottom that moves you from room to room. */
+import { captionDone, captionReady, captions, meta, shell, stages } from '../copy';
+/** The few words the script needs later. Passing them here keeps the rest of the copy out of the download. */
+const words = { title: meta.title, stages: stages.map(({ id, hash, name, says, scene }) => ({ id, hash, name, says, scene })), captions, captionReady, captionDone, shell };
+---
+<script is:inline type="application/json" id="f1-words" set:html={JSON.stringify(words).replaceAll('<', '\\u003c')} />
+<div class="says" data-says>
+  <p class="who" data-who>{stages[0].says.who}</p>
+  <p class="raw" data-raw>{stages[0].says.raw}</p>
+  <p class="plain" data-plain aria-live="polite">{captionReady}</p>
+</div>
+
+<nav class="path" aria-label="Stages">
+  <button class="step back" type="button" data-back aria-label={shell.back}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg><span>{shell.back}</span></button>
+  <ol>
+    {stages.map((stage, i) => (
+      <li><a href={`#${stage.hash}`} data-go={stage.id}><i aria-hidden="true"></i><span><b>{i + 1}</b> {stage.name}</span></a></li>
+    ))}
+  </ol>
+  <p class="now" data-now aria-hidden="true"></p>
+  <button class="step next" type="button" data-next><span>{shell.next}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" /></svg></button>
+</nav>

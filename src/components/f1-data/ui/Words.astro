@@ -1,0 +1,37 @@
+---
+/** The story, one article per stage. Without JavaScript they simply follow each other down the page. */
+import { intro, lap, stages } from '../copy';
+import { cited } from '../sources';
+---
+<div class="words">
+  <article class="word word-intro" data-for="intro" id="start">
+    <h1 id="title-intro" tabindex="-1">{intro.title}</h1>
+    {intro.text.map(text => <p set:html={cited(text)} />)}
+    <p class="starts">
+      <a class="button main" href={`#${stages[0].hash}`} data-go="car">{intro.start}</a>
+      <a class="button" href={`#${lap.hash}`} data-go="lap">{intro.lap}</a>
+    </p>
+    <p class="fine">{intro.note}</p>
+  </article>
+
+  {stages.map((stage, i) => (
+    <article class="word" data-for={stage.id} id={stage.hash}>
+      <p class="where"><b>{i + 1}</b> of {stages.length}, {stage.name.toLowerCase()}</p>
+      <h2 id={`title-${stage.id}`} tabindex="-1">{stage.title}</h2>
+      {stage.text.map(text => <p set:html={cited(text)} />)}
+      <aside class="mine">
+        <p>{stage.note.text}</p>
+        <a href={stage.note.href}>{stage.note.link}</a>
+      </aside>
+      <p class="unseen">{stage.scene}</p>
+      <p class="says-still"><span class="raw">{stage.says.raw}</span> <span class="plain">{stage.says.plain}</span></p>
+    </article>
+  ))}
+
+  <article class="word" data-for="lap" id={lap.hash}>
+    <h2 id="title-lap" tabindex="-1">{lap.title}</h2>
+    {lap.text.map(text => <p set:html={cited(text)} />)}
+    <p class="unseen">{lap.scene}</p>
+    <p class="fine"><strong>{lap.label}.</strong></p>
+  </article>
+</div>

@@ -1,0 +1,282 @@
+/* The look that "Where Does F1 Data Go?" and Explore share: night colours, the top bar, the picture,
+   the story text beside it, the subtitles and the path along the bottom.
+
+   Each page sets a few sizes of its own:
+     --words  how wide the story column is on a big screen
+     --desk   how wide the panel on the right is (0 if there is none)
+     --stops  how many steps the path has
+     --thread the colour of the line that joins them */
+
+:root {
+  --navy: #0a172e;
+  --deep: #060e1e;
+  --panel: rgba(8, 18, 39, 0.88);
+  --text: #f4f8ff;
+  --soft: #cfdaee;
+  --quiet: #a4b4cd;
+  --hair: rgba(255, 255, 255, 0.16);
+  --sun: #ffcf31;
+  --blue: #3384ff;
+  --red: #ff2446;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --edge: clamp(18px, 3.2vw, 54px);
+  --words: clamp(330px, 28.5vw, 430px);
+  --desk: 372px;
+  --stops: 5;
+  --thread: var(--sun);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--deep); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--deep); color: var(--text); font: 400 17px/1.55 var(--sans); }
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2 { font-weight: 900; letter-spacing: -0.022em; line-height: 1.04; text-wrap: balance; }
+h1:focus, h2:focus { outline: none; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; border-radius: 3px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 20; padding: 12px 18px; background: var(--sun); color: #0a1428; font-weight: 700; border-radius: 4px; }
+.skip:focus { top: 12px; }
+.fine { font-size: 14px; line-height: 1.5; color: var(--quiet); }
+.fine b { color: var(--soft); font-weight: 600; }
+
+/* ---------------------------------------------------------------- buttons */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 20px; border: 1px solid rgba(255, 255, 255, 0.34); border-radius: 4px; background: rgba(10, 23, 46, 0.6); color: var(--text); font-weight: 650; text-decoration: none; transition: background 0.16s, border-color 0.16s; }
+.button:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.6); }
+.button.main { background: var(--sun); border-color: var(--sun); color: #0a1428; }
+.button.main:hover { background: #ffdc66; border-color: #ffdc66; }
+.button.wide { width: 100%; }
+.button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.segments { display: flex; border: 1px solid var(--hair); border-radius: 4px; overflow: hidden; }
+.segments button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 4px; border: 0; border-left: 1px solid var(--hair); background: transparent; color: var(--soft); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.segments button:first-child { border-left: 0; }
+.segments button:hover { background: rgba(255, 255, 255, 0.08); }
+.segments button[aria-pressed="true"] { background: var(--text); color: #0a1428; }
+.segments button:focus-visible { outline-offset: -3px; }
+.segments.small { flex: none; }
+.segments.small button { width: 52px; flex: none; }
+.switch { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: none; text-align: left; font-weight: 600; }
+.switch i { flex: none; position: relative; width: 40px; height: 22px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 12px; transition: background 0.16s; }
+.switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--soft); transition: transform 0.16s, background 0.16s; }
+.switch[aria-checked="true"] i { background: var(--text); border-color: var(--text); }
+.switch[aria-checked="true"] i::after { transform: translateX(18px); background: #0a1428; }
+
+/* ---------------------------------------------------------------- top bar */
+.top { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; align-items: center; gap: 18px; padding: 14px var(--edge); }
+.top::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #f42c49 0 33.3%, #ffcb21 0 66.6%, #3186ff 0); }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 44px; min-height: 44px; font-weight: 900; font-style: italic; letter-spacing: -0.01em; text-decoration: none; }
+.up { display: inline-flex; align-items: center; min-width: 52px; min-height: 44px; padding-left: 18px; border-left: 1px solid var(--hair); color: var(--soft); font-size: 15px; }
+.top nav { display: flex; gap: 4px; margin-left: auto; }
+.tool { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--soft); font-size: 15px; text-decoration: none; }
+.tool:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.tool svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.tool .resume, .tool[aria-pressed="true"] .pause { display: none; }
+.tool[aria-pressed="true"] .resume { display: inline; }
+
+.js .show > .view::before { content: ""; position: absolute; inset: 0 0 auto; height: 120px; z-index: 1; background: linear-gradient(180deg, rgba(6, 14, 30, 0.72), rgba(6, 14, 30, 0)); pointer-events: none; }
+
+/* ---------------------------------------------------------------- the picture */
+.show { position: relative; background: radial-gradient(ellipse at 50% 35%, #142b4c 0, var(--navy) 46%, var(--deep) 86%); }
+.view { position: relative; overflow: hidden; }
+.view canvas.scene, .view canvas.flat { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.view canvas.scene { opacity: 0; transition: opacity 0.9s; }
+.view[data-ready] canvas.scene { opacity: 1; }
+.grab { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
+.grab:active { cursor: grabbing; }
+.grab:focus-visible { outline-offset: -5px; }
+.view[data-fixed] .grab { cursor: default; }
+
+.pin { position: absolute; left: 0; top: 0; display: flex; align-items: center; min-width: 44px; min-height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; color: var(--text); will-change: transform; }
+.pin i { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.pin i::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px rgba(6, 14, 30, 0.55), 0 0 0 5.5px rgba(255, 255, 255, 0.75); transition: transform 0.16s, background 0.16s; }
+.pin span { margin-left: -7px; padding: 3px 9px; border-radius: 3px; background: rgba(6, 14, 30, 0.82); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.pin:hover i::before { transform: scale(1.25); }
+.pin[aria-pressed="true"] i::before { background: var(--sun); box-shadow: 0 0 0 4px rgba(6, 14, 30, 0.55), 0 0 0 5.5px var(--sun); }
+.pin.behind { opacity: 0.42; }
+.pin.left { flex-direction: row-reverse; margin-left: 0; translate: calc(-100% + 22px) 0; }
+.pin.left span { margin: 0 -7px 0 0; }
+.pin.above span, .pin.below span { position: absolute; left: 22px; margin: 0; translate: -50% 0; }
+.pin.above span { bottom: 35px; }
+.pin.below span { top: 35px; }
+
+.tags span { position: absolute; left: 0; top: 0; padding: 2px 7px; border-radius: 3px; background: rgba(6, 14, 30, 0.72); color: var(--soft); font: 600 12px/1.4 var(--mono); white-space: nowrap; will-change: transform; }
+.tags span.ours { background: var(--sun); color: #0a1428; }
+.tags span.alert { background: var(--red); color: #fff; }
+.badge { position: absolute; left: var(--mid, 50%); top: 78px; translate: -50% 0; padding: 4px 12px; background: var(--red); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; transform: skewX(-14deg); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.badge.on { opacity: 1; }
+.hint { position: absolute; left: var(--mid, 50%); top: 114px; translate: -50% 0; padding: 2px 10px; border-radius: 3px; background: rgba(6, 14, 30, 0.72); color: var(--soft); font-size: 14px; opacity: 0; transition: opacity 0.4s; pointer-events: none; white-space: nowrap; }
+.hint.on { opacity: 1; }
+.wait { position: absolute; z-index: 1; left: var(--mid, 50%); top: 78px; translate: -50% 0; width: max-content; max-width: min(340px, 84%); padding: 5px 13px; border-radius: 4px; background: rgba(6, 14, 30, 0.86); color: var(--soft); font-size: 14px; line-height: 1.45; text-align: center; pointer-events: none; }
+.wait:empty { display: none; }
+
+/* ---------------------------------------------------------------- story text */
+/* The script shows the right words for an address like #lap. The browser should not scroll to them as well. */
+.js .word { scroll-margin-top: 200vh; }
+.word h1 { font-size: clamp(40px, 5.1vw, 82px); }
+.word h2 { font-size: clamp(28px, 2.7vw, 42px); }
+.word > p { margin-top: 14px; color: var(--soft); }
+.word .where { margin: 0 0 12px; color: var(--quiet); font-size: 15px; }
+.word .where b { color: var(--text); }
+.word .fine { color: var(--quiet); }
+.word .fine strong { color: var(--text); }
+.starts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px !important; }
+.mine { margin-top: 20px; padding-left: 16px; border-left: 3px solid var(--blue); font-size: 15.5px; line-height: 1.5; color: var(--text); }
+.mine a { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px; color: var(--quiet); }
+.mine a:hover { color: var(--text); }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.chips button { min-height: 44px; padding: 4px 6px; border: 1px solid var(--hair); border-radius: 4px; background: none; font-size: 14px; font-weight: 600; }
+.chips button:hover { background: rgba(255, 255, 255, 0.08); }
+.chips button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #0a1428; }
+
+/* Subtitles: what the room says, and what it means. */
+.says { text-align: center; }
+.says .who { width: fit-content; margin: 0 auto; padding: 0 9px; background: rgba(2, 6, 14, 0.62); font-size: 13px; font-weight: 700; color: var(--sun); }
+.says .raw, .says-still .raw { font: 500 14px/1.5 var(--mono); color: var(--soft); white-space: pre-wrap; }
+.says .raw { width: fit-content; max-width: 100%; margin: 1px auto 0; padding: 0 9px; background: rgba(2, 6, 14, 0.62); }
+.says .raw:empty { display: none; }
+.says .plain { margin-top: 5px; font-size: clamp(18px, 1.75vw, 25px); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.says .plain span { padding: 0.1em 0.5em 0.16em; background: rgba(2, 6, 14, 0.8); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.js .says-still { display: none; }
+
+/* ---------------------------------------------------------------- the path */
+.path { display: flex; align-items: center; gap: 20px; }
+.step { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 16px; border: 1px solid var(--hair); border-radius: 4px; background: rgba(10, 23, 46, 0.7); font-weight: 650; }
+.step:hover { background: rgba(255, 255, 255, 0.12); }
+.step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.step.next { background: var(--sun); border-color: var(--sun); color: #0a1428; }
+.step.next:hover { background: #ffdc66; }
+.path ol { position: relative; flex: 1; display: grid; grid-template-columns: repeat(var(--stops), 1fr); }
+.path ol::before, .path ol::after { content: ""; position: absolute; top: 21px; left: calc(50% / var(--stops)); right: calc(50% / var(--stops)); height: 2px; background: var(--hair); }
+.path ol::after { background: var(--thread); transform-origin: left; transform: scaleX(var(--at, 0)); transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+.path a { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; min-height: 58px; color: var(--quiet); font-size: 14px; text-decoration: none; }
+.path a i { width: 44px; height: 44px; display: grid; place-items: center; }
+.path a i::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.5); background: var(--navy); transition: background 0.3s 0.4s, border-color 0.3s 0.4s, transform 0.3s 0.4s; }
+.path a.done i::before { background: var(--thread); border-color: var(--thread); }
+.path a[aria-current] { color: var(--text); font-weight: 650; }
+.path a[aria-current] i::before { background: var(--sun); border-color: var(--sun); transform: scale(1.5); }
+.path a:hover { color: var(--text); }
+.path a span { margin-top: -8px; }
+.path a b { font: 600 13px var(--mono); }
+.path .now { display: none; }
+
+/* ================================================================ wide screens */
+@media (min-width: 1000px) {
+  .js .show { height: max(100svh, 700px); }
+  .js .view { position: absolute; inset: 0; }
+  .js .show::after { content: ""; position: absolute; inset: 0 56% 0 0; background: linear-gradient(90deg, rgba(6, 14, 30, 0.93) 0, rgba(6, 14, 30, 0.8) 46%, rgba(6, 14, 30, 0) 100%); pointer-events: none; }
+  .js .show::before { content: ""; position: absolute; inset: auto 0 0; height: 210px; z-index: 1; background: linear-gradient(0deg, rgba(6, 14, 30, 0.95) 20%, rgba(6, 14, 30, 0) 100%); pointer-events: none; }
+  .js .words { position: absolute; z-index: 3; top: 80px; bottom: 104px; left: var(--edge); width: var(--words); display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+  .js .word { pointer-events: auto; }
+  .js .show::after { transition: right 0.6s; }
+  .js [data-stage="intro"] .show::after { right: 34%; background: linear-gradient(90deg, rgba(6, 14, 30, 0.94) 0, rgba(6, 14, 30, 0.82) 52%, rgba(6, 14, 30, 0) 100%); }
+  .js .word-intro { width: min(46vw, 660px); }
+  .js .word-intro > p { max-width: 520px; }
+  .wait { max-width: min(340px, calc(100vw - var(--words) - var(--desk) - var(--edge) * 2 - 60px)); }
+  .js .says { position: absolute; z-index: 3; bottom: 112px; left: calc(var(--edge) + var(--words) + 24px); right: calc(var(--edge) + var(--desk) + 24px); pointer-events: none; }
+  .js .path { position: absolute; z-index: 4; left: var(--edge); right: var(--edge); bottom: 18px; }
+}
+@media (min-width: 1000px) and (max-height: 830px) {
+  body { font-size: 16px; }
+  .word h2 { font-size: clamp(26px, 2.4vw, 34px); }
+  .mine { font-size: 14.5px; margin-top: 14px; }
+  .js .words { top: 70px; bottom: 96px; }
+}
+@media (min-width: 1000px) and (max-width: 1240px) {
+  .path a { font-size: 13px; }
+}
+/* A short window on a small laptop: everything around the picture gets smaller together, so that
+   nothing is cut off. A browser that does not know `zoom` scrolls a little instead. */
+@media (min-width: 1000px) {
+  .js :is(.top, .words, .desks, .says, .path, .tv, .cockpit, .dash) { zoom: var(--small, 1); }
+}
+@media (min-width: 1000px) and (max-height: 699.98px) {
+  :root { --small: 0.92; }
+  .js .show { height: max(100svh, 644px); }
+}
+@media (min-width: 1000px) and (max-height: 643.98px) {
+  :root { --small: 0.85; }
+  .js .show { height: max(100svh, 595px); }
+}
+@media (min-width: 1000px) and (max-height: 594.98px) {
+  :root { --small: 0.8; }
+  .js .show { height: max(100svh, 560px); }
+}
+
+/* ================================================================ phones and small tablets */
+@media (max-width: 999.98px) {
+  body { padding-bottom: 0; }
+  .brand span { display: none; }
+  .top { gap: 10px; padding: 9px 12px; }
+  .up { padding-left: 12px; }
+  .top nav { gap: 0; }
+  .tool { padding: 0; }
+  .tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .js .show { display: flex; flex-direction: column; }
+  .js .view { position: sticky; top: 0; z-index: 2; height: 46svh; min-height: 290px; max-height: 460px; }
+  .js .view::after { content: ""; position: absolute; inset: auto 0 0; height: 40px; background: linear-gradient(0deg, var(--navy), transparent); pointer-events: none; }
+  .js .says { order: 1; padding: 6px 18px 0; }
+  .js .words { order: 2; padding: 20px 18px 0; }
+  .js [data-stage="intro"] .view { height: 39svh; min-height: 260px; }
+  .word h1 { font-size: clamp(38px, 10.6vw, 62px); }
+  .word h2 { font-size: clamp(28px, 7.4vw, 40px); }
+  .starts .button { flex: 1 1 180px; }
+  .badge { top: 58px; }
+  .hint { top: auto; bottom: 16px; }
+  .js [data-stage="intro"] .says, .js [data-stage="intro"] .path { display: none; }
+  .path { position: sticky; bottom: 0; z-index: 5; order: 4; gap: 2px; padding: 6px 5px calc(6px + env(safe-area-inset-bottom)); background: var(--deep); border-top: 1px solid var(--hair); }
+  .step { padding: 0; width: 48px; }
+  .step.next { width: 78px; gap: 3px; }
+  .step.back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .path ol { align-self: end; min-width: 0; }
+  .path a { min-height: 48px; }
+  .path a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .path a i { width: 100%; height: 34px; margin-top: 14px; }
+  .path ol::before, .path ol::after { top: 30px; }
+  .path .now { display: block; position: absolute; left: 55px; right: 85px; top: 6px; text-align: center; font-size: 13px; color: var(--soft); pointer-events: none; }
+  .traces .plot { height: 250px; }
+  .pin span { font-size: 13px; }
+  .tags { position: relative; z-index: 2; }
+}
+/* Not enough room for a name beside every point. */
+@media (max-width: 699.98px), (max-width: 999.98px) and (max-height: 560px) {
+  .pin:not([aria-pressed="true"]) span { display: none; }
+}
+@media (max-width: 350px) {
+  .path ol { visibility: hidden; }
+  .path .now { top: 20px; }
+}
+@media (min-width: 700px) and (max-width: 999.98px) {
+  .js .words, .js .says { width: 100%; max-width: 660px; margin-inline: auto; }
+}
+
+/* A phone held sideways: picture on the left, everything else on the right. */
+@media (max-width: 999.98px) and (max-height: 560px) and (orientation: landscape) {
+  .js .show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; }
+  .js .view, .js [data-stage="intro"] .view { grid-area: 1 / 1 / span 4; height: 100svh; min-height: 0; max-height: none; }
+  .js .says, .js .words, .path { grid-column: 2; }
+  .js .says { padding-top: 64px; }
+  .js [data-stage="intro"] .words { padding: 64px 18px 24px; }
+}
+
+/* Without JavaScript everything is simply on the page, in order. */
+html:not(.js) .view, html:not(.js) .says, html:not(.js) .path { display: none; }
+html:not(.js) .show { padding: 96px var(--edge) 0; }
+html:not(.js) .words { max-width: 720px; margin-inline: auto; display: grid; gap: 48px; }
+html:not(.js) [hidden] { display: block !important; }
+
+.js .word { animation: arrive 0.45s both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .path a[aria-current] i::before, .segments [aria-pressed="true"], .chips [aria-pressed="true"] { forced-color-adjust: none; }
+}

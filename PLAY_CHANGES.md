@@ -6,12 +6,13 @@ Built a new sports section in the existing Astro site, linked from Garage, the m
 
 | Route | What it does | Data pipeline |
 | --- | --- | --- |
-| `/play/` | Five cards for the full lineup | Static Astro hub |
+| `/play/` | Six cards for the full lineup | Static Astro hub |
 | `/play/fpl` | Gameweek points, rank, squad, chips, and season history | Official FPL API at build time |
 | `/play/f1` | Next race countdown, calendar, standings, and timing when available | OpenF1 at build time, browser timing polls during active sessions |
 | `/play/cricket` | International scoreboards and five personal club cards | ESPN numeric series discovery in the browser, club JSON at build time |
 | `/play/predict` | F1 podium and cricket winner picks with a local leaderboard | Build-time fixtures and results, browser localStorage |
 | `/play/rivals` | FPL comparison table, rank swings, captain contributions, and chips | Shared FPL build-time pipeline |
+| `/play/f1-data` | Where Does F1 Data Go? One locked tyre, followed from the car to the TV in 3D, with a simulated lap | Simulated in the browser, no requests. See `src/components/f1-data/README.md` |
 
 FPL entry **5705488** is configured in `src/data/play-config.ts`. Friends remain clearly marked placeholders in the same file. No browser code calls the FPL API.
 
