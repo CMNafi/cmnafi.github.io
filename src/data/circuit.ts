@@ -188,7 +188,7 @@ export const stops: Stop[] = [
       { label: 'Caught', raw: 'WICKET  NEED 4 FROM 1', plain: 'He tried to force it, and the ball went up.', link: ['Read the whole over', '/field-notes/seven-to-defend-swat-vs-hurricanes/'] },
       { label: 'Last ball', raw: 'DOT  92/5  WON BY 3 RUNS', plain: 'Full and straight. He pushed it back. Match over.', link: ['Read the whole over', '/field-notes/seven-to-defend-swat-vs-hurricanes/'] }
     ],
-    open: 'Open Cricket', more: [['2026 season', '/play/cricket/#season-2026'], ['Match reports', '/field-notes/category/cricket/']],
+    open: 'Open Cricket', more: [['2026 season', '/play/cricket/#season-2026'], ['There and back', '/play/there-and-back/'], ['Match reports', '/field-notes/category/cricket/']],
     scene: 'A cricket ground beside the circuit, seen from the bowler’s mark, with the batter waiting and the fielders in place. The red ribbon is the rope around the boundary.'
   },
   {

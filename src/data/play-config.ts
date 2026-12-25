@@ -15,5 +15,6 @@ export const playLinks = [
   { href: '/play/cricket', number: '03', title: 'Cricket Hub', short: 'Cricket', description: 'Check international scores and explore my Florida club teams and match records. The on-field counterpart to the cricket stories in Field Notes.' },
   { href: '/play/predict', number: '04', title: 'Prediction Games', short: 'Predictions', description: 'Pick a race podium or match winner before the start, then revisit your call. Your predictions stay on this device.' },
   { href: '/play/rivals', number: '05', title: 'Rivalry Board', short: 'Rivals', description: 'Compare my FPL season with friends once their team IDs are added. For now, the friend entries are clearly marked placeholders.' },
-  { href: '/play/f1-data', number: '06', title: 'Where Does F1 Data Go?', short: 'F1 Data', description: 'Follow one locked tyre from the car to the pit wall, race control, and my TV, in 3D. I made it because I wanted to understand what happens in between.' }
+  { href: '/play/f1-data', number: '06', title: 'Where Does F1 Data Go?', short: 'F1 Data', description: 'Follow one locked tyre from the car to the pit wall, race control, and my TV, in 3D. I made it because I wanted to understand what happens in between.' },
+  { href: '/play/there-and-back', number: '07', title: 'There and Back', short: 'Two Hundreds', description: 'My two hundreds of 2026 as short 3D films, from packing the bag to putting it all back. Either one can be saved as a video.' }
 ];

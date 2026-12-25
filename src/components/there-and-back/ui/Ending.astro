@@ -1,0 +1,34 @@
+---
+/** Under the film: both days side by side, what is real, and where to go next. */
+import { days, ending, LAMPS, SCENES, THINGS } from '../story';
+import { clockFace, sunTimes } from '../clock';
+const { june, august } = days, both = [june, august], { rows } = ending, suns = both.map(day => sunTimes(day.iso));
+const table: [string, string[]][] = [
+  [rows.score, both.map(day => `${day.runs}${day.notOut ? '*' : ''}`)], [rows.balls, both.map(day => String(day.balls))], [rows.rate, both.map(day => String(Math.round(day.runs / day.balls * 100)))],
+  [rows.match, both.map(day => day.match)], [rows.rise, suns.map(sun => `${clockFace(sun.rise)} AM`)], [rows.set, suns.map(sun => `${clockFace(sun.set)} PM`)],
+  [rows.lamps, both.map(day => `${day.runs} of ${LAMPS}`)], [rows.things, both.map(() => String(THINGS.length))]
+];
+---
+<section class="ending" id="side-by-side" aria-labelledby="ending-title">
+  <h2 id="ending-title" tabindex="-1">{ending.title}</h2>
+  <p class="lead">{ending.text}</p>
+  <table class="pair">
+    <thead><tr><td></td>{both.map(day => <th scope="col"><a href={`#${day.id}-${SCENES[0].hash}`} data-day={day.id} data-go="home" data-play>{day.name}</a></th>)}</tr></thead>
+    <tbody>{table.map(([name, values]) => <tr><th scope="row">{name}</th>{values.map(value => <td>{value}</td>)}</tr>)}</tbody>
+  </table>
+
+  <div class="take" data-take>
+    <div>
+      <h3>{ending.video.title}</h3>
+      <p>{ending.video.text}</p>
+    </div>
+    <p class="picks">{both.map(day => <button class="button" type="button" data-video={day.id}>{day.name}, {day.runs}{day.notOut ? '*' : ''}</button>)}</p>
+  </div>
+
+  <div class="honest">
+    {ending.honest.map(({ title, items }) => <div><h3>{title}</h3><ul>{items.map(item => <li>{item}</li>)}</ul></div>)}
+  </div>
+
+  <p class="lead">{ending.onward.text}</p>
+  <p class="onward">{ending.onward.links.map(({ href, text }) => <a class="button" href={href} data-astro-reload>{text}</a>)}</p>
+</section>

@@ -17,6 +17,12 @@ Both are standalone documents without `BaseLayout`: no analytics, no web fonts, 
 
 All movement is simulated and labelled as such. Cars, livery and lettering are made up, and no team, sponsor or driver marks are used. Facts on Explore come from STORY.md, the story chapters and published notes, and its idea map, note titles and films are read from the site's own data at build time. `src/components/f1-data/README.md` says where to edit words and numbers.
 
+### December 25, 2026: There and back
+
+`/play/there-and-back/` tells Nafi's two hundreds of 2026, 114* on June 21 and 113 on August 23, as two short 3D films with the same five scenes: home, the drive, the ground, heading home, and putting everything back. Seven things leave their outlines on the garage wall in the morning and fill them again at night. On the ground there is one lamp on the rope for every run. The slider is the real height of the sun over Land O' Lakes on that date. Either day can be saved as a tall, square or wide video with sound; the video is made in the visitor's own browser and nothing is uploaded.
+
+It is a standalone document with the night palette and rules of the two pages above, and its components in `src/components/there-and-back/` supersede the shared tokens and the telemetry-only primitive rule there. Scores, balls, dates and matches come from the season scorebook, sunrise and sunset are worked out, and everything else is drawn and says so. The page of five match days at `/play/cricket-stories/` stays as it is. `src/components/there-and-back/README.md` says where to edit words and numbers.
+
 ### December 24, 2026: Connect becomes a postcard
 
 `/connect` is a two-sided postcard from Land O' Lakes. The picture's sky follows the real position of the sun there. Visitors pick one of six topic stamps, turn the card over, and write; the note opens in their own email app or Gmail, or is copied. Nothing is sent or stored by the site beyond a draft in the visitor's own browser tab. `/connect/?about=cricket` (any topic id) and `/connect/?note=<slug>` open the card already stamped. The plain contact links stay on the page and work without JavaScript. The paper card and stamp artwork are scoped to `src/components/connect/` and supersede the telemetry-only primitive rule there.
@@ -109,7 +115,7 @@ Six main sections. Everything else is a sub-route. The October 2026 Play brief a
 |---|---|---|
 | `/` | **Pit Wall**, the strategist's view | Hero, current lap (what's shipping now), top 3 "sectors" as cards, latest post, signature garage peek |
 | `/garage` | **The Garage** (replaces `/projects` + `/brewing`) | The **brewing animation** is the hero. Every project is a car on a lift. Click → detail page. |
-| `/play` | **Off the clock** | FPL, Formula 1, cricket, predictions, a rivalry board, and where F1 data goes. Existing Garage routes remain stable. |
+| `/play` | **Off the clock** | FPL, Formula 1, cricket, predictions, a rivalry board, where F1 data goes, and two hundreds as short films. Existing Garage routes remain stable. |
 | `/explore` | **The circuit** | One 3D lap past every section of the site, in the order of the story. |
 | `/field-notes` | **Telemetry log** | Blog. Posts render as race-weekend reports. |
 | `/story` | **Driver bio** | The human story, interests, cricket, books, sports. |

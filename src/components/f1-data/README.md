@@ -36,7 +36,7 @@ Pushing to `master` starts `.github/workflows/deploy.yml`, which builds and publ
 | The other cars, gaps and flags | `sim/race.ts` |
 | Paint and lettering on the car | `scene/livery.ts` |
 | Shape of the car | `scene/car.ts` |
-| Colours, type and spacing | `base.css` for both, then `f1-data.css` and `src/styles/circuit.css` |
+| Colours, type and spacing | `base.css` for both, and for `/play/there-and-back/`, then `f1-data.css` and `src/styles/circuit.css` |
 | One of Explore's set pieces | the file with its name in `src/components/explore/scene/` |
 | Where the ribbon runs | `src/components/explore/thread.ts` and `scene/ribbon.ts` |
 

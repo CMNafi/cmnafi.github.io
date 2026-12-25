@@ -1,0 +1,47 @@
+---
+/**
+ * The subtitles, and the controls. The slider is the sun: the curve is its real height over Land O'
+ * Lakes on that date, stretched to the length of the film, with the horizon as a line across it.
+ */
+import { SCENES, shell } from '../story';
+import { HORIZON, sunOn, sunPath, timelines } from '../clock';
+import { skyColour } from '../scene/hours';
+const films = Object.values(timelines), share = (part: number, whole: number) => `${(part / whole * 100).toFixed(2)}%`;
+const stops = films.map(film => Array.from({ length: 41 }, (_, i) => ({ at: `${(i * 2.5).toFixed(1)}%`, colour: skyColour(sunOn(film, i / 40 * film.total).up) })));
+---
+<div class="says" data-says>
+  <p class="raw" data-raw></p>
+  <p class="plain" data-plain aria-live="polite"></p>
+  <p class="after" data-after hidden><button class="button main" type="button" data-other></button><button class="button" type="button" data-video>{shell.video}</button></p>
+</div>
+
+<div class="path" role="group" aria-label="The film">
+  <button class="step back" type="button" data-back aria-label={shell.back}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" /></svg></button>
+  <button class="step play" type="button" data-toggle aria-keyshortcuts="Space"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="go" d="M6 3.5v13l10.5-6.5z" /><path class="halt" d="M5.5 4h3v12h-3zM11.5 4h3v12h-3z" /></svg><span>{shell.play}</span></button>
+  <div class="reel">
+    <div class="sky">
+      {films.map((film, i) => (
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-reel={film.day.id} hidden={i > 0}>
+          <defs><linearGradient id={`hours-${film.day.id}`}>{stops[i].map(({ at, colour }) => <stop offset={at} stop-color={colour} />)}</linearGradient><clipPath id={`past-${film.day.id}`}><rect x="-20" y="-20" width="0" height="140" data-past /></clipPath></defs>
+          <path class="air" d={`${sunPath(film)}L1000 100L0 100Z`} fill={`url(#hours-${film.day.id})`} />
+          <path class="air past" d={`${sunPath(film)}L1000 100L0 100Z`} fill={`url(#hours-${film.day.id})`} clip-path={`url(#past-${film.day.id})`} />
+          {film.scenes.slice(1).map(scene => <path class="edge" d={`M${(scene.from / film.total * 1000).toFixed(1)} 0V100`} />)}
+          <path class="horizon" d={`M0 ${HORIZON}H1000`} />
+          <path class="way" d={sunPath(film)} />
+          <path class="way past" d={sunPath(film)} clip-path={`url(#past-${film.day.id})`} />
+        </svg>
+      ))}
+      <input type="range" min="0" max={films[0].total.toFixed(1)} step="0.1" value="0" data-seek aria-label="Move through the day" />
+      <i class="sun" aria-hidden="true"></i>
+    </div>
+    <nav aria-label="Scenes">
+      {films.map((film, i) => (
+        <ol data-reel={film.day.id} hidden={i > 0}>
+          {film.scenes.map((scene, n) => <li style={`width:${share((n === 4 ? film.total : scene.to) - scene.from, film.total)}`}><a href={`#${film.day.id}-${SCENES[n].hash}`} data-day={film.day.id} data-go={scene.id}><b>{n + 1}</b> {SCENES[n].name}</a></li>)}
+        </ol>
+      ))}
+    </nav>
+    <p class="now" data-now aria-hidden="true"></p>
+  </div>
+  <button class="step next" type="button" data-next aria-label={shell.next}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" /></svg></button>
+</div>

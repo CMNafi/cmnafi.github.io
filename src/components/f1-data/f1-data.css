@@ -221,6 +221,12 @@
 @media (min-width: 1000px) and (max-width: 1240px) {
   :root { --desk: 330px; }
 }
+/* Where the window is short as well, the notes in the longest list get the full width. */
+@media (min-width: 1000px) and (max-width: 1240px) and (max-height: 760px) {
+  .switches { gap: 0; }
+  .switches li { padding-bottom: 5px; }
+  .switches p { padding-left: 0; margin-top: -4px; font-size: 13.5px; }
+}
 
 /* Smaller television graphics where the picture is narrow, */
 @media (max-width: 1340px) {

@@ -208,6 +208,12 @@ output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .js .show { height: max(100svh, 560px); }
 }
 
+/* With a finger instead of a mouse, the buttons keep their full size. */
+@media (min-width: 1000px) and (pointer: coarse) {
+  .js :is(.brand, .up, .tool, .segments button, .chips button, .tabs button, .switch) { min-height: calc(44px / var(--small, 1)); }
+  .js :is(.step, .button) { min-height: max(48px, 44px / var(--small, 1)); }
+}
+
 /* ================================================================ phones and small tablets */
 @media (max-width: 999.98px) {
   body { padding-bottom: 0; }

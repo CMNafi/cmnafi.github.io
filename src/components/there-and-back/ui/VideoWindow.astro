@@ -1,0 +1,29 @@
+---
+/** The window that makes a video of either day. video/window.ts does the work. */
+import { days, video } from '../story';
+const list = Object.values(days);
+---
+<dialog class="maker" id="video-window" aria-labelledby="video-title">
+  <form method="dialog">
+    <header><h2 id="video-title">{video.title}</h2><button class="shut" value="close" formnovalidate aria-label={video.close}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button></header>
+    <div class="ask" data-ask>
+      <fieldset><legend>{video.day}</legend><div class="choices">{list.map((day, i) => <label><input type="radio" name="video-day" value={day.id} checked={i === 0} /><span><b>{day.name}</b> {day.runs}{day.notOut ? '*' : ''} off {day.balls}</span></label>)}</div></fieldset>
+      <fieldset><legend>{video.shape}</legend><div class="choices three">{video.shapes.map((shape, i) => <label><input type="radio" name="video-shape" value={shape.id} checked={i === 0} /><span><i class={shape.id} aria-hidden="true"></i><b>{shape.name}</b> {shape.hint}</span></label>)}</div></fieldset>
+      <label class="tick"><input type="checkbox" name="video-sound" checked /><span>{video.sound}</span></label>
+      <button class="button main wide" type="button" data-make>{video.make}</button>
+      <p class="trouble" role="alert" data-trouble></p>
+      <p class="fine">{video.note}</p>
+    </div>
+    <div class="work" data-work hidden>
+      <div class="stage"><canvas data-preview role="img" aria-label="The frame being drawn now"></canvas><video data-result controls playsinline hidden></video></div>
+      <p class="status" role="status" data-status></p>
+      <progress max="1" value="0" data-progress aria-label={video.working}></progress>
+      <p class="picks">
+        <button class="button wide" type="button" data-stop>{video.stop}</button>
+        <a class="button main" data-save hidden>{video.save}</a>
+        <button class="button" type="button" data-share hidden>{video.share}</button>
+        <button class="button" type="button" data-another hidden>{video.another}</button>
+      </p>
+    </div>
+  </form>
+</dialog>

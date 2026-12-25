@@ -336,7 +336,7 @@ const { notes } = Astro.props;
   :global(.pc-flying) { position: fixed; z-index: 60; margin: 0; pointer-events: none; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, 0.45)); }
 
   /* Posting it */
-  .post { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.4rem; }
+  .post { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.4rem; }
   .send {
     padding: 0.85rem 1.35rem;
     border-radius: 2px;
@@ -348,7 +348,7 @@ const { notes } = Astro.props;
   }
   .send:hover { background: #98e2b6; }
   .alt {
-    padding: 0.6rem 0;
+    padding: 0.78rem 0;
     border: 0;
     background: none;
     color: var(--ink-primary);
@@ -371,6 +371,8 @@ const { notes } = Astro.props;
     .lines { grid-column: 1; grid-row: 1; margin: 0; padding: 0; }
     .about { grid-column: 1 / -1; min-height: 0; margin-top: 0.8rem; }
     .letter { border-right: 0; border-top: 1px solid var(--rule); padding-top: 0.6rem; }
+    .signoff { margin-top: 0.3rem; }
+    .signoff input { padding: 0.3rem 0; }
     .stamps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem 0.5rem; }
     .send { width: 100%; text-align: center; }
     .flip-back { margin-left: 0; }

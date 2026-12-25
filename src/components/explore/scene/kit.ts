@@ -63,10 +63,11 @@ export interface Piece {
 export type Pen = CanvasRenderingContext2D;
 
 /** Something to draw on that can be put in the scene, and drawn again later. */
-export function picture(width: number, height: number) {
+/** `often`: it is painted again many times a second, which is quicker when the canvas stays out of the graphics card. */
+export function picture(width: number, height: number, often = false) {
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
-  const pen = canvas.getContext('2d')!, texture = new CanvasTexture(canvas);
+  const pen = canvas.getContext('2d', { willReadFrequently: often })!, texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return {

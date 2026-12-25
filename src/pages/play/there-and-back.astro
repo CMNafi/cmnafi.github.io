@@ -1,0 +1,84 @@
+---
+/**
+ * There and back: my two hundreds of 2026, from packing the bag to putting everything back.
+ *
+ * A page of its own, like Where Does F1 Data Go?: no analytics, no web fonts, and nothing fetched
+ * from anywhere else while it runs. To change words or numbers, see
+ * src/components/there-and-back/README.md.
+ */
+import poster from '@/components/there-and-back/stills/poster.webp?url';
+import posterSmall from '@/components/there-and-back/stills/poster-small.webp?url';
+import { days, meta, shell } from '@/components/there-and-back/story';
+import Ending from '@/components/there-and-back/ui/Ending.astro';
+import Player from '@/components/there-and-back/ui/Player.astro';
+import VideoWindow from '@/components/there-and-back/ui/VideoWindow.astro';
+import Words from '@/components/there-and-back/ui/Words.astro';
+import '@/components/f1-data/base.css';
+import '@/components/there-and-back/there-and-back.css';
+
+const url = new URL('/play/there-and-back/', Astro.site).href, card = new URL('/cards/there-and-back.jpg', Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{meta.title} | C M Nafi</title>
+  <meta name="description" content={meta.description} />
+  <meta name="theme-color" content="#070f22" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="canonical" href={url} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content={meta.title} />
+  <meta property="og:description" content={meta.description} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={card} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={days.june.scenes[0].picture} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={card} />
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body class="there" data-stage="intro">
+  <a class="skip" href="#title-intro">Skip to the story</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="C M Nafi, home">
+      <svg viewBox="0 0 49 26" width="43" height="24" aria-hidden="true"><path d="M0 25 15 1H26L11 25Z" fill="#f42c49" /><path d="M15 25 30 1H38L23 25Z" fill="#ffcb21" /><path d="M27 25 42 1H49L34 25Z" fill="#3186ff" /></svg>
+      <span>CM NAFI</span>
+    </a>
+    <a class="up" href="/play/cricket/">Cricket</a>
+    <nav aria-label="View">
+      <button class="tool" type="button" data-sound aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3L10 4v12l-4-3.5H3z" /><path class="waves" d="M12.7 7.2a4 4 0 0 1 0 5.6M15 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /><path class="mute" d="m13 7.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg><span>{shell.sound}</span></button>
+      <button class="tool" type="button" data-video aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v3h13v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{shell.video}</span></button>
+      <button class="tool" type="button" data-simple aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v10H3zM7 17h6" fill="none" stroke="currentColor" stroke-width="1.8" /></svg><span>{shell.simple}</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="show" id="show" aria-label="The film">
+      <div class="view">
+        <picture class="poster">
+          <source media="(max-width: 999.98px)" srcset={posterSmall} width="780" height="780" />
+          <img src={poster} width="1600" height="1000" alt={days.june.scenes[0].picture} fetchpriority="high" decoding="async" />
+        </picture>
+        <canvas class="scene" aria-hidden="true"></canvas>
+        <img class="flat" alt="" hidden />
+        <div class="grab" tabindex="0" role="group" aria-label="3D view. Drag, or use the arrow keys, to look around."></div>
+        <p class="tally" data-tally aria-hidden="true"><output data-runs>0</output><span data-balls></span></p>
+        <p class="hint" data-hint>{shell.drag}</p>
+        <p class="wait" data-wait role="status"></p>
+      </div>
+      <Words />
+      <Player />
+    </section>
+    <Ending />
+  </main>
+  <VideoWindow />
+  <script>
+    import { start } from '@/components/there-and-back/ui/app';
+    start();
+  </script>
+</body>
+</html>

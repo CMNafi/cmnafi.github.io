@@ -1,0 +1,36 @@
+---
+/** The story: the opening, then five scenes for each day. Without JavaScript they follow each other down the page. */
+import { days, intro, SCENES } from '../story';
+import { timelines } from '../clock';
+const list = Object.values(days);
+---
+<div class="words">
+  <article class="word word-intro on" data-for="intro" id="start">
+    <h1 id="title-intro" tabindex="-1">{intro.title}</h1>
+    {intro.text.map(text => <p>{text}</p>)}
+    <p class="starts">
+      {list.map((day, i) => <a class:list={['button', { main: i === 0 }]} href={`#${day.id}-${SCENES[0].hash}`} data-day={day.id} data-go="home" data-play>{intro.start[day.id]}</a>)}
+    </p>
+    <p class="fine">{intro.note}</p>
+  </article>
+
+  <div class="which segments" role="group" aria-label="Which day">
+    {list.map((day, i) => <button type="button" data-pick={day.id} aria-pressed={String(i === 0)}>{day.name} <b>{day.runs}{day.notOut ? '*' : ''}</b></button>)}
+  </div>
+
+  {list.map(day => (
+    <section class="day" aria-label={`${day.date}, ${day.runs}${day.notOut ? ' not out' : ''}`}>
+      <p class="day-name">{day.date}. {day.match}{day.team ? `, ${day.team}` : ''}.</p>
+      {day.scenes.map((scene, i) => (
+        <article class="word" data-day-of={day.id} data-for={scene.id} id={`${day.id}-${SCENES[i].hash}`}>
+          <p class="where"><b>{i + 1}</b> of {SCENES.length}, {SCENES[i].name.toLowerCase()}</p>
+          <h2 id={`title-${day.id}-${scene.id}`} tabindex="-1">{scene.title}</h2>
+          {scene.text.map(text => <p>{text}</p>)}
+          {scene.link && <p class="more"><a href={scene.link.href}>{scene.link.text}</a></p>}
+          <p class="unseen">In the film: {scene.picture}</p>
+          <ul class="says-still">{timelines[day.id].lines.filter(line => line.at >= timelines[day.id].scenes[i].from && line.at < timelines[day.id].scenes[i].to).map(line => <li>{line.text}</li>)}</ul>
+        </article>
+      ))}
+    </section>
+  ))}
+</div>
